@@ -20,7 +20,7 @@ A second mode serves **small Amazon sellers**: product ideas from Amazon's weekl
 
 <br/>
 
-<img src="docs/screenshots/dashboard.png" alt="Whitespace dashboard: best next market, an opportunity map, the sales pipeline, open tenders and the AI guide" width="100%"/>
+<img src="docs/screenshots/dashboard.png" alt="Whitespace dashboard: the next move naming the buyer, open deals, what needs you (a buyer reply, an open tender) and the opportunity map" width="100%"/>
 
 <br/>
 
@@ -179,8 +179,8 @@ For makers and small importers who want to sell on Amazon US with Fulfilment by 
 
 <table>
 <tr>
-<td width="50%"><img src="docs/screenshots/product-ideas.png" alt="Product ideas: Amazon best sellers with customs codes and usual supplier countries, beside hot categories in US imports"/></td>
-<td width="50%"><img src="docs/screenshots/fba-calculator.png" alt="FBA profit calculator for towels from Pakistan: $6.05 profit per unit, 20% margin, payback in 4.8 months"/></td>
+<td width="50%"><img src="docs/screenshots/product-ideas.png" alt="Product ideas: Amazon best sellers with profit per unit, margin and starting cash, beside the categories where US imports are rising"/></td>
+<td width="50%"><img src="docs/screenshots/fba-calculator.png" alt="FBA profit calculator for towels from Pakistan: $6.43 profit per unit, 21% margin, payback in 4.2 months"/></td>
 </tr>
 <tr>
 <td align="center"><sub>Product ideas: best sellers with a customs code and a usual source country</sub></td>
