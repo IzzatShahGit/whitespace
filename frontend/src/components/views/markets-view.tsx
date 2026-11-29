@@ -20,6 +20,7 @@ import { useSearchParams } from "next/navigation";
 import { type CSSProperties, use, useEffect, useMemo, useState } from "react";
 
 import { type MapValue, WorldMap } from "@/components/charts/world-map";
+import { openAsk } from "@/components/chat/ask-panel";
 import { LoadError } from "@/components/markets/load-error";
 import { MarketRow, MarketRowSkeleton, ROW_GRID } from "@/components/markets/market-card";
 import {
@@ -306,12 +307,12 @@ function MarketsContent({
                 }
               </Popover>
             )}
-            <ButtonLink
-              href={`/app/ask?q=${encodeURIComponent(`Where should I sell my ${product.name}?`)}`}
-              variant="accent"
+            <Button
+              variant="secondary"
+              onClick={() => openAsk(`Where should I sell my ${product.name}?`)}
             >
-              <Sparkles /> Ask about {product.name}
-            </ButtonLink>
+              <Sparkles className="text-accent-strong" /> Ask about {product.name}
+            </Button>
           </>
         }
       />

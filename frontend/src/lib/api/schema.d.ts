@@ -1692,6 +1692,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/ideas/profits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Idea Profits
+         * @description The FBA calculator's answer for each best seller in a category: profit per unit,
+         *     margin, cash for a first order, or why a product can't be priced.
+         */
+        get: operations["idea_profits_api_v1_public_ideas_profits_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3306,6 +3327,28 @@ export interface components {
             /** Why */
             why: string;
         };
+        /** IdeaProfitsOut */
+        IdeaProfitsOut: {
+            /** Category */
+            category: string;
+            /**
+             * Captured At
+             * Format: date-time
+             */
+            captured_at: string;
+            /**
+             * Units
+             * @description First order size assumed for every product
+             */
+            units: number;
+            /**
+             * Monthly Sales
+             * @description Units sold a month assumed for every product
+             */
+            monthly_sales: number;
+            /** Items */
+            items: components["schemas"]["ItemProfit"][];
+        };
         /** IdeasOut */
         IdeasOut: {
             /** Categories */
@@ -3375,6 +3418,17 @@ export interface components {
              * @description Figures to verify and placeholders to fill
              */
             checks?: string[];
+        };
+        /** ItemProfit */
+        ItemProfit: {
+            /** Rank */
+            rank: number;
+            profit: components["schemas"]["ProfitGlance"] | null;
+            /**
+             * Missing
+             * @description Why there's no estimate: no code, no size, no Amazon price, no supplier price, too big for standard size, no shipping route, or no duty data
+             */
+            missing: ("code" | "size" | "price" | "cost" | "oversize" | "route" | "duty") | null;
         };
         /** LandedCost */
         LandedCost: {
@@ -4205,6 +4259,35 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /**
+         * ProfitGlance
+         * @description The FBA calculator's answer for one best seller, at its Amazon price, typical freight.
+         */
+        ProfitGlance: {
+            /**
+             * Profit Usd
+             * @description Profit per unit sold
+             */
+            profit_usd: number;
+            /**
+             * Margin
+             * @description Net margin, 0.21 = 21%
+             */
+            margin: number;
+            /**
+             * Cash Usd
+             * @description Cash needed for the first order
+             */
+            cash_usd: number;
+            /** Payback Months */
+            payback_months: number | null;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "positive" | "neutral" | "negative";
+            origin: components["schemas"]["CountryOut"];
         };
         /** ProvidersOut */
         ProvidersOut: {
@@ -9481,6 +9564,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IdeasOut"];
+                };
+            };
+        };
+    };
+    idea_profits_api_v1_public_ideas_profits_get: {
+        parameters: {
+            query: {
+                /** @description Amazon category key, e.g. home */
+                category: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdeaProfitsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

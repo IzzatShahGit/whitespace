@@ -1,5 +1,6 @@
 "use client";
 
+import { openAsk } from "@/components/chat/ask-panel";
 import { LeadsPanel } from "@/components/leads/leads-panel";
 import { FreightEstimate } from "@/components/money/freight-estimate";
 import { Segmented } from "@/components/ui/segmented";
@@ -301,12 +302,14 @@ export function SourcingView({ params }: { params: Promise<{ hs6: string }> }) {
           </>
         }
         actions={
-          <ButtonLink
-            href={`/app/ask?q=${encodeURIComponent(`Where should I buy ${data.product.name} from, for ${data.buyer.name}?`)}`}
+          <Button
             variant="secondary"
+            onClick={() =>
+              openAsk(`Where should I buy ${data.product.name} from, for ${data.buyer.name}?`)
+            }
           >
-            <Sparkles /> Ask about this
-          </ButtonLink>
+            <Sparkles className="text-accent-strong" /> Ask about this
+          </Button>
         }
       />
 

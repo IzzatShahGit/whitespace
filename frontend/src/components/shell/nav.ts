@@ -2,10 +2,14 @@ import {
   BarChart3,
   Bell,
   BookOpen,
+  BriefcaseBusiness,
+  Calculator,
   Compass,
   FileText,
   Gavel,
+  Globe2,
   Home,
+  Users,
   KanbanSquare,
   type LucideIcon,
   Lightbulb,
@@ -109,12 +113,62 @@ export const NAV: NavItem[] = [
   { id: "explore", href: "/app/browse", label: "Explore", icon: Compass, hint: "Browse niches" },
 ];
 
-/** How the sidebar groups NAV: a few top items, then two named sections. */
-export const NAV_GROUPS: { heading: "groupFind" | "groupDeals" | null; ids: NavId[] }[] = [
-  { heading: null, ids: ["home", "ask"] },
-  { heading: "groupFind", ids: ["sell", "buy", "ideas", "amazon", "explore", "watchlist"] },
-  { heading: "groupDeals", ids: ["pipeline", "check", "quotes", "shipments", "tenders"] },
-];
+/** Two audiences, two short menus: exporters and Amazon sellers never see each other's tools. */
+export type Mode = "export" | "amazon";
+
+export type SectionId =
+  "today" | "markets" | "buyers" | "deals" | "ideas" | "calculator" | "suppliers";
+
+/** A place in the sidebar. Its pages show as tabs under the top bar when there are several. */
+export type Section = { id: SectionId; icon: LucideIcon; pages: NavId[] };
+
+export const SECTIONS: Record<Mode, Section[]> = {
+  export: [
+    { id: "today", icon: Home, pages: ["home"] },
+    { id: "markets", icon: Globe2, pages: ["sell", "buy", "watchlist", "explore"] },
+    { id: "buyers", icon: Users, pages: ["check", "tenders"] },
+    { id: "deals", icon: BriefcaseBusiness, pages: ["pipeline", "quotes", "shipments"] },
+  ],
+  amazon: [
+    { id: "today", icon: Home, pages: ["home"] },
+    { id: "ideas", icon: Lightbulb, pages: ["ideas"] },
+    { id: "calculator", icon: Calculator, pages: ["amazon"] },
+    { id: "suppliers", icon: PackageSearch, pages: ["buy"] },
+  ],
+};
+
+/** Tab labels where the page's own menu name is too short out of context. */
+export const TAB_LABEL: Partial<Record<NavId, "tabSell" | "tabBuy" | "tabDeals">> = {
+  sell: "tabSell",
+  buy: "tabBuy",
+  pipeline: "tabDeals",
+};
+
+const BY_ID = new Map(NAV.map((item) => [item.id, item]));
+export const page = (id: NavId): NavItem => BY_ID.get(id)!;
+export const sectionHref = (section: Section): string => page(section.pages[0]).href;
+
+/** Paths that only make sense in one mode switch the menu to it. */
+export function modeForPath(path: string): Mode | null {
+  if (path.startsWith("/app/ideas") || path.startsWith("/app/fba")) return "amazon";
+  const exportOnly = [
+    "/app/markets",
+    "/app/watchlist",
+    "/app/browse",
+    "/app/check",
+    "/app/tenders",
+    "/app/pipeline",
+    "/app/quotes",
+    "/app/shipments",
+  ];
+  return exportOnly.some((prefix) => path.startsWith(prefix)) ? "export" : null;
+}
+
+/** The sidebar place a path belongs to, in the given mode. */
+export function activeSection(path: string, mode: Mode): Section | undefined {
+  const href = activeHref(path);
+  return SECTIONS[mode].find((section) => section.pages.some((id) => page(id).href === href));
+}
 
 export const LEARN: NavItem = {
   id: "learn",

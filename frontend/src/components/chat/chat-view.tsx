@@ -9,6 +9,7 @@ import {
   CornerDownRight,
   History,
   LoaderCircle,
+  Maximize2,
   Newspaper,
   PackageSearch,
   Plus,
@@ -19,6 +20,7 @@ import {
   TriangleAlert,
   X,
 } from "lucide-react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { type KeyboardEvent, type RefObject, useEffect, useRef, useState } from "react";
 
@@ -59,7 +61,7 @@ function Avatar({ large = false }: { large?: boolean }) {
   return (
     <span
       aria-hidden
-      className={`flex shrink-0 items-center justify-center rounded-full border border-line bg-surface shadow-card ${
+      className={`flex shrink-0 items-center justify-center rounded-lg border border-line bg-surface ${
         large ? "h-14 w-14" : "h-8 w-8"
       }`}
     >
@@ -123,7 +125,7 @@ function FollowUps({
             onClick={() => onPick(text)}
             {...scriptProps(
               text,
-              "inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 text-left text-sm text-fg shadow-card transition-colors hover:border-brand/50 hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50",
+              "inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 py-1.5 text-left text-sm text-fg transition-colors hover:border-line-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50",
               "leading-5",
             )}
           >
@@ -330,7 +332,7 @@ function Composer({
           onClick={send}
           disabled={disabled || !text.trim() || tooLong}
           aria-label="Send"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-action text-white shadow-card transition-all hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:scale-95 disabled:opacity-40"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-action text-on-action shadow-card transition-all hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:scale-95 disabled:opacity-40"
         >
           {disabled ? (
             <LoaderCircle className="h-5 w-5 animate-spin motion-reduce:animate-none" />
@@ -374,10 +376,47 @@ function suggestionIcon(text: string) {
 
 const LANGUAGES = ["English", "اردو", "Roman Urdu", "বাংলা", "Türkçe", "Tiếng Việt", "العربية"];
 
-function Welcome({ onPick, busy }: { onPick: (text: string) => void; busy: boolean }) {
+function Welcome({
+  onPick,
+  busy,
+  compact = false,
+}: {
+  onPick: (text: string) => void;
+  busy: boolean;
+  compact?: boolean;
+}) {
   const me = useMe();
   const suggestions = useChatSuggestions();
   const first = me.data?.full_name.split(" ")[0];
+  if (compact) {
+    return (
+      <div className="flex flex-col gap-4 py-5">
+        <p className="text-sm text-muted">
+          Ask about markets, buyers, prices or duty, in any language. Every figure is checked
+          against the data.
+        </p>
+        <div className="flex flex-col gap-2">
+          {suggestions.isPending &&
+            [0, 1, 2].map((i) => <Skeleton key={i} className="h-12 rounded-lg" />)}
+          {suggestions.data?.prompts.map((p) => (
+            <button
+              key={p}
+              type="button"
+              disabled={busy || suggestions.data.remaining_today === 0}
+              onClick={() => onPick(p)}
+              className="flex items-start gap-2.5 rounded-lg border border-line bg-surface px-3 py-2.5 text-left transition-colors hover:border-line-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50"
+            >
+              <CornerDownRight
+                aria-hidden
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-strong"
+              />
+              <span {...scriptProps(p, "text-sm text-fg", "leading-5")}>{p}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="rise-in flex flex-1 flex-col justify-center gap-8 py-8 sm:py-12">
       <div className="flex flex-col items-center text-center">
@@ -409,11 +448,9 @@ function Welcome({ onPick, busy }: { onPick: (text: string) => void; busy: boole
               type="button"
               disabled={busy || suggestions.data.remaining_today === 0}
               onClick={() => onPick(p)}
-              className="group flex items-start gap-3 rounded-2xl border border-line bg-surface p-4 text-left shadow-card transition-colors hover:border-brand/50 hover:bg-brand-soft/40 focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50"
+              className="group flex items-start gap-3 rounded-2xl border border-line bg-surface p-4 text-left transition-colors hover:border-line-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50"
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
-                <Icon aria-hidden className="h-4 w-4" />
-              </span>
+              <Icon aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-accent-strong" />
               <span {...scriptProps(p, "pt-1 text-sm text-fg", "leading-5")}>{p}</span>
             </button>
           );
@@ -467,13 +504,27 @@ function ConversationsSheet({
   );
 }
 
-/** Ask Whitespace: a guide that answers from the data, in the user's own language. */
-export function ChatView() {
+/**
+ * Ask Whitespace: a guide that answers from the data, in the user's own language.
+ * As a page, the open conversation lives in the URL (?t=); as the side panel on any
+ * other page, it lives here, so the page underneath keeps its own URL.
+ */
+export function ChatView({
+  mode = "page",
+  initial,
+  onClose,
+}: {
+  mode?: "page" | "panel";
+  initial?: string;
+  onClose?: () => void;
+} = {}) {
+  const panel = mode === "panel";
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const client = useQueryClient();
-  const threadId = params.get("t") ?? undefined;
+  const [localThread, setLocalThread] = useState<string>();
+  const threadId = panel ? localThread : (params.get("t") ?? undefined);
   const [turn, setTurn] = useState<Turn | null>(null);
   const streaming = turn !== null && turn.answer === undefined && turn.error === undefined;
   const thread = useChatThread(threadId, { paused: streaming });
@@ -509,7 +560,8 @@ export function ChatView() {
         (event) => {
           if (event.event === "thread" && event.thread_id) {
             update({ threadId: event.thread_id, messageId: event.message_id ?? undefined });
-            if (event.thread_id !== threadId) {
+            if (panel) setLocalThread(event.thread_id);
+            else if (event.thread_id !== threadId) {
               router.replace(`${pathname}?t=${event.thread_id}`, { scroll: false });
             }
           } else if (event.event === "status" && event.text) {
@@ -545,7 +597,8 @@ export function ChatView() {
   function startNew() {
     abort.current?.abort();
     setTurn(null);
-    router.replace(pathname);
+    if (panel) setLocalThread(undefined);
+    else router.replace(pathname);
   }
 
   // While a turn is live, hide its stored copies (the question and pending reply).
@@ -556,6 +609,94 @@ export function ChatView() {
   });
   const empty = !threadId && !turn;
   const title = empty ? "New conversation" : (thread.data?.title ?? turn?.question ?? "");
+
+  const conversation = (
+    <div className="flex flex-1 flex-col gap-8 py-6 sm:py-8" aria-live="polite">
+      {thread.isPending && threadId && !turn && (
+        <div className="flex flex-col gap-6" aria-label="Loading conversation">
+          <Skeleton className="ml-auto h-12 w-2/3 rounded-2xl" />
+          <Skeleton className="h-40 w-full rounded-2xl" />
+        </div>
+      )}
+      {thread.isError && !turn && (
+        <div className="flex items-start gap-2 rounded-xl bg-surface-2 px-4 py-3 text-sm text-muted">
+          <CircleAlert aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+          This conversation couldn’t be loaded. It may have been deleted; start a new one below.
+        </div>
+      )}
+      {stored.map((m) => (
+        <Message key={m.id} message={m} onPick={send} busy={streaming} />
+      ))}
+      {turn && (
+        <>
+          <Question text={turn.question} />
+          <Reply
+            content={turn.error ?? turn.answer}
+            failed={turn.error !== undefined}
+            cards={turn.cards}
+            followUps={turn.followUps}
+            grounded={turn.grounded}
+            steps={turn.steps}
+            onPick={send}
+            onRetry={turn.messageId ? undefined : () => send(turn.question)}
+            live={streaming}
+            busy={streaming}
+          />
+        </>
+      )}
+      <div ref={bottom} />
+    </div>
+  );
+
+  if (panel) {
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <div className="flex h-14 shrink-0 items-center gap-1 border-b border-line px-3">
+          <Sparkles aria-hidden className="mx-1 h-4 w-4 shrink-0 text-accent-strong" />
+          <h2 {...scriptProps(title, "min-w-0 flex-1 truncate text-sm font-semibold", "leading-6")}>
+            {empty ? "Ask AI" : title || "Conversation"}
+          </h2>
+          {!empty && (
+            <button
+              type="button"
+              onClick={startNew}
+              className="flex h-9 items-center gap-1 rounded-lg px-2.5 text-sm font-medium text-brand hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-brand"
+            >
+              <Plus aria-hidden className="h-4 w-4" /> New
+            </button>
+          )}
+          <Link
+            href={threadId ? `/app/ask?t=${threadId}` : "/app/ask"}
+            onClick={onClose}
+            aria-label="Open as a full page"
+            title="Open as a full page"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-brand"
+          >
+            <Maximize2 className="h-4 w-4" />
+          </Link>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-brand"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-4">
+          {empty ? <Welcome onPick={send} busy={streaming} compact /> : conversation}
+        </div>
+        <div className="shrink-0 border-t border-line bg-canvas px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+          <Composer
+            disabled={streaming}
+            onSend={send}
+            initial={initial ?? ""}
+            remaining={suggestions.data?.remaining_today}
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-1">
@@ -595,46 +736,7 @@ export function ChatView() {
         </div>
 
         <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 sm:px-6">
-          {empty ? (
-            <Welcome onPick={send} busy={streaming} />
-          ) : (
-            <div className="flex flex-1 flex-col gap-8 py-6 sm:py-8" aria-live="polite">
-              {thread.isPending && threadId && !turn && (
-                <div className="flex flex-col gap-6" aria-label="Loading conversation">
-                  <Skeleton className="ml-auto h-12 w-2/3 rounded-2xl" />
-                  <Skeleton className="h-40 w-full rounded-2xl" />
-                </div>
-              )}
-              {thread.isError && !turn && (
-                <div className="flex items-start gap-2 rounded-xl bg-surface-2 px-4 py-3 text-sm text-muted">
-                  <CircleAlert aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
-                  This conversation couldn’t be loaded. It may have been deleted; start a new one
-                  below.
-                </div>
-              )}
-              {stored.map((m) => (
-                <Message key={m.id} message={m} onPick={send} busy={streaming} />
-              ))}
-              {turn && (
-                <>
-                  <Question text={turn.question} />
-                  <Reply
-                    content={turn.error ?? turn.answer}
-                    failed={turn.error !== undefined}
-                    cards={turn.cards}
-                    followUps={turn.followUps}
-                    grounded={turn.grounded}
-                    steps={turn.steps}
-                    onPick={send}
-                    onRetry={turn.messageId ? undefined : () => send(turn.question)}
-                    live={streaming}
-                    busy={streaming}
-                  />
-                </>
-              )}
-              <div ref={bottom} />
-            </div>
-          )}
+          {empty ? <Welcome onPick={send} busy={streaming} /> : conversation}
 
           {/* Clears the phone tab bar (64px + safe area); flush to the bottom on desktop. */}
           <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-10 -mx-4 bg-gradient-to-t from-canvas from-70% to-transparent px-4 pt-6 pb-3 sm:-mx-6 sm:px-6 lg:bottom-0 lg:pb-5">

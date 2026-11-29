@@ -102,9 +102,12 @@ export function WorldMap({
             <path
               key={c.id ?? c.properties.name}
               d={path(c) ?? undefined}
-              fill={value ? `var(--map-${value.level})` : "var(--map-empty)"}
-              stroke={isHome ? "var(--accent)" : "var(--surface)"}
-              strokeWidth={isHome ? 1.6 : 0.5}
+              // Your own country is filled in International Orange: "you are here".
+              fill={
+                isHome ? "var(--accent)" : value ? `var(--map-${value.level})` : "var(--map-empty)"
+              }
+              stroke={isHome ? "var(--accent-strong)" : "var(--surface)"}
+              strokeWidth={isHome ? 1 : 0.5}
               className={value ? "cursor-pointer transition-opacity hover:opacity-80" : undefined}
               onMouseMove={(e) => {
                 if (!value) return setHover(null);
@@ -131,14 +134,14 @@ export function WorldMap({
         {[1, 2, 3, 4, 5].map((level) => (
           <span
             key={level}
-            className="h-2 w-6 rounded-full"
+            className="h-2 w-6 rounded-sm"
             style={{ background: `var(--map-${level})` }}
           />
         ))}
         <span>Stronger opportunity</span>
         {home && (
           <span className="ml-auto flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm border-2 border-accent" /> You
+            <span className="h-2.5 w-2.5 rounded-sm bg-accent" /> You
           </span>
         )}
       </div>

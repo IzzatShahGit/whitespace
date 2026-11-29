@@ -1,10 +1,8 @@
 import { AmazonBand } from "@/components/landing/amazon-band";
-import { ClosingCta, Footer } from "@/components/landing/closing-cta";
-import { Features } from "@/components/landing/features";
+import { ClosingCta, Footer, Vision } from "@/components/landing/closing-cta";
 import { Hero } from "@/components/landing/hero";
-import { HowItWorks } from "@/components/landing/how-it-works";
 import { LandingHeader } from "@/components/landing/landing-header";
-import { Trust } from "@/components/landing/trust";
+import { Gap, TryIt, WhatItDoes } from "@/components/landing/story";
 
 export default function Home() {
   return (
@@ -12,10 +10,11 @@ export default function Home() {
       <LandingHeader />
       <main className="flex-1">
         <Hero />
-        <HowItWorks />
-        <Features />
+        <Gap />
+        <TryIt />
+        <WhatItDoes />
         <AmazonBand />
-        <Trust />
+        <Vision />
         <ClosingCta />
       </main>
       <Footer />

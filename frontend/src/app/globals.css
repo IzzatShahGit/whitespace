@@ -2,135 +2,165 @@
 
 /* ---------- Design tokens ----------
    Semantic names (canvas, surface, fg, muted, brand, accent, positive…) so every
-   component works in both themes. Brand colours come from the logo: green tiles,
-   one orange "opportunity" tile. Light is the default; dark follows the device
-   unless the user picks one (data-theme on <html>, set before paint). */
+   component works in both themes. Harbour Ink is the base, International Orange the one
+   signature colour ("your opportunity"), Mist the light page. Light is the default; dark
+   follows the device unless the user picks one (data-theme on <html>, set before paint). */
 :root {
   color-scheme: light;
-  /* Neutral greys (no green cast) so green and orange only appear where they mean
-     something; three clear steps from page to card to inner well. */
-  --canvas: #f2f3f0; /* page */
-  --surface: #ffffff; /* cards */
-  --surface-2: #f6f7f4; /* wells inside cards, hover */
-  --line: #e3e5e0; /* borders */
-  --line-strong: #8a908b;
-  --fg: #141a17; /* primary text */
-  --muted: #4d5651; /* secondary text */
-  --subtle: #69716c; /* tertiary text, icons */
-  --brand: #23633f; /* actions, active nav */
-  --brand-strong: #184a2f;
-  --brand-soft: #e5efe8;
+  --canvas: #eef2f7; /* Mist: the page */
+  --surface: #ffffff; /* panels and cards */
+  --surface-2: #f5f7fa; /* wells inside panels, hover */
+  --line: #dce3ec; /* hairlines */
+  --line-strong: #7a8aa1; /* input borders: 3:1 on white */
+  --fg: #0b1526; /* Harbour Ink: text */
+  --muted: #4a5872; /* Slate: secondary text */
+  --subtle: #5b6a82; /* tertiary text, icons */
+  --brand: #1d4f91; /* harbour blue: links, active states, focus */
+  --brand-strong: #143a6e;
+  --brand-soft: #e4ecf7;
   --on-brand: #ffffff;
-  --accent: #e27c4c; /* the opportunity: highlights, "go" */
-  --accent-strong: #b4501f; /* accent as small text on light */
-  --accent-soft: #fcece3;
-  --on-accent: #ffffff;
-  --action: #bf5524; /* primary buttons: white text passes 4.5:1 */
-  --positive: #16653a;
-  --positive-soft: #e3f2e8;
-  --negative: #b3261e;
-  --negative-soft: #fcebe9;
-  --caution: #875200;
-  --caution-soft: #fbf0d8;
+  --accent: #ff5b1f; /* International Orange: the opportunity (marks, never small text) */
+  --accent-strong: #b8370a; /* Rust: orange as text on light */
+  --accent-soft: #ffe6db;
+  --on-accent: #0b1526;
+  --action: #ff5b1f; /* primary buttons carry ink text, not white */
+  --on-action: #0b1526;
+  --positive: #0b6b43;
+  --positive-soft: #ddf3e5;
+  --negative: #b42318;
+  --negative-soft: #fdecea;
+  --caution: #7a5000;
+  --caution-soft: #fbf0d6;
+  /* The app frame (sidebar, phone tabs): Harbour Ink in both themes. */
+  --side: #0b1526;
+  --side-raised: #16233a;
+  --side-line: #23324a;
+  --side-fg: #ffffff;
+  --side-muted: #a7b4c6;
+  --side-positive: #3ddc84; /* green that reads on the dark frame */
   /* Logo tiles: the same in both themes. */
-  --tile-1: #8fa98f;
-  --tile-2: #739379;
-  --tile-3: #5b7a63;
-  --tile-side-l: #3f5a48;
-  --tile-side-r: #344b3c;
-  --accent-side: #9a4f2e; /* the logo's orange tile, side face */
+  --tile-1: #c9d3e0;
+  --tile-2: #6f84a3;
+  --tile-3: #3a5275;
+  --tile-side-l: #24364f;
+  --tile-side-r: #1a2a40;
+  --accent-side: #c8430f; /* the logo's orange tile, side face */
   /* Chart marks: before/after shades of one hue, and the user's own series. */
-  --chart-start: #9cc9ae;
-  --chart-end: #2c7a52;
-  --chart-exporter: #e5733a;
-  --chart-grid: #e7e9e4;
+  --chart-start: #a9bcd6;
+  --chart-end: #1d4f91;
+  --chart-exporter: #ff5b1f;
+  --chart-grid: #e3e8ef;
   /* World map: no data, then five steps of opportunity (light -> strong). */
-  --map-empty: #e8eae5;
-  --map-1: #dcebe0;
-  --map-2: #b3d5bf;
-  --map-3: #7fb796;
-  --map-4: #4f9670;
-  --map-5: #2b7552;
-  --shadow-card: 0 1px 2px rgb(20 26 23 / 0.05), 0 1px 4px -1px rgb(20 26 23 / 0.05);
-  --shadow-pop: 0 18px 40px -12px rgb(22 33 27 / 0.22), 0 4px 10px -4px rgb(22 33 27 / 0.08);
+  --map-empty: #e3e8ef;
+  --map-1: #d3dfee;
+  --map-2: #a9c0de;
+  --map-3: #7397c6;
+  --map-4: #3f6ea8;
+  --map-5: #1d4f91;
+  --shadow-card: 0 1px 2px rgb(11 21 38 / 0.05);
+  --shadow-pop: 0 18px 40px -12px rgb(11 21 38 / 0.28), 0 4px 10px -4px rgb(11 21 38 / 0.1);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #0f1713;
-  --surface: #16201b;
-  --surface-2: #1a2520;
-  --line: #2b3a32;
-  --line-strong: #62756a;
-  --fg: #edf2ec;
-  --muted: #a9b8ad;
-  --subtle: #93a498;
-  --brand: #86c29e;
-  --brand-strong: #a6d6b9;
-  --brand-soft: #1c3327;
-  --on-brand: #0f1713;
-  --accent: #e27c4c;
-  --accent-strong: #f0925f;
-  --accent-soft: #3a2318;
-  --on-accent: #ffffff;
-  --positive: #5fcf8a;
-  --positive-soft: #143322;
+  --canvas: #070f1c;
+  --surface: #0b1526;
+  --surface-2: #111d33;
+  --line: #1e2c44;
+  --line-strong: #4a6286;
+  --fg: #edf2f8;
+  --muted: #a7b4c6;
+  --subtle: #8d9db3;
+  --brand: #8db4ea;
+  --brand-strong: #b5cff2;
+  --brand-soft: #13233d;
+  --on-brand: #0b1526;
+  --accent: #ff6a33;
+  --accent-strong: #ff8a5b;
+  --accent-soft: #3a1c10;
+  --on-accent: #0b1526;
+  --action: #ff5b1f;
+  --on-action: #0b1526;
+  --positive: #3ddc84;
+  --positive-soft: #0f2e22;
   --negative: #ff8a80;
   --negative-soft: #3b1d1b;
   --caution: #f2c14e;
   --caution-soft: #33290f;
-  --chart-start: #2f6b4b;
-  --chart-end: #6fd39c;
-  --chart-exporter: #d9703f;
-  --chart-grid: #223027;
-  --map-empty: #1d2722;
-  --map-1: #1b4330;
-  --map-2: #2c724e;
-  --map-3: #3f9064;
-  --map-4: #62b083;
-  --map-5: #93cfa8;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
-  --shadow-pop: 0 20px 44px -12px rgb(0 0 0 / 0.6), 0 4px 10px -4px rgb(0 0 0 / 0.4);
+  --side: #050b16;
+  --side-raised: #111d33;
+  --side-line: #1a2740;
+  --side-fg: #ffffff;
+  --side-muted: #a7b4c6;
+  --side-positive: #3ddc84; /* green that reads on the dark frame */
+  --chart-start: #2a4466;
+  --chart-end: #8db4ea;
+  --chart-exporter: #ff6a33;
+  --chart-grid: #18263c;
+  --map-empty: #142033;
+  --map-1: #1a3150;
+  --map-2: #24497a;
+  --map-3: #3a68a3;
+  --map-4: #5e8cc8;
+  --map-5: #8db4ea;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-pop: 0 20px 44px -12px rgb(0 0 0 / 0.65), 0 4px 10px -4px rgb(0 0 0 / 0.4);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --canvas: #0f1713;
-    --surface: #16201b;
-    --surface-2: #1a2520;
-    --line: #2b3a32;
-    --line-strong: #62756a;
-    --fg: #edf2ec;
-    --muted: #a9b8ad;
-    --subtle: #93a498;
-    --brand: #86c29e;
-    --brand-strong: #a6d6b9;
-    --brand-soft: #1c3327;
-    --on-brand: #0f1713;
-    --accent: #e27c4c;
-    --accent-strong: #f0925f;
-    --accent-soft: #3a2318;
-    --on-accent: #ffffff;
-    --positive: #5fcf8a;
-    --positive-soft: #143322;
+    --canvas: #070f1c;
+    --surface: #0b1526;
+    --surface-2: #111d33;
+    --line: #1e2c44;
+    --line-strong: #4a6286;
+    --fg: #edf2f8;
+    --muted: #a7b4c6;
+    --subtle: #8d9db3;
+    --brand: #8db4ea;
+    --brand-strong: #b5cff2;
+    --brand-soft: #13233d;
+    --on-brand: #0b1526;
+    --accent: #ff6a33;
+    --accent-strong: #ff8a5b;
+    --accent-soft: #3a1c10;
+    --on-accent: #0b1526;
+    --action: #ff5b1f;
+    --on-action: #0b1526;
+    --positive: #3ddc84;
+    --positive-soft: #0f2e22;
     --negative: #ff8a80;
     --negative-soft: #3b1d1b;
     --caution: #f2c14e;
     --caution-soft: #33290f;
-    --chart-start: #2f6b4b;
-    --chart-end: #6fd39c;
-    --chart-exporter: #d9703f;
-    --chart-grid: #223027;
-    --map-empty: #1d2722;
-    --map-1: #1b4330;
-    --map-2: #2c724e;
-    --map-3: #3f9064;
-    --map-4: #62b083;
-    --map-5: #93cfa8;
-    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
-    --shadow-pop: 0 20px 44px -12px rgb(0 0 0 / 0.6), 0 4px 10px -4px rgb(0 0 0 / 0.4);
+    --side: #050b16;
+    --side-raised: #111d33;
+    --side-line: #1a2740;
+    --side-fg: #ffffff;
+    --side-muted: #a7b4c6;
+    --side-positive: #3ddc84; /* green that reads on the dark frame */
+    --chart-start: #2a4466;
+    --chart-end: #8db4ea;
+    --chart-exporter: #ff6a33;
+    --chart-grid: #18263c;
+    --map-empty: #142033;
+    --map-1: #1a3150;
+    --map-2: #24497a;
+    --map-3: #3a68a3;
+    --map-4: #5e8cc8;
+    --map-5: #8db4ea;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-pop: 0 20px 44px -12px rgb(0 0 0 / 0.65), 0 4px 10px -4px rgb(0 0 0 / 0.4);
   }
+}
+
+/* Sharp corners: 4–6px for controls and panels, 8px for dialogs. Pills stay rounded-full. */
+@theme {
+  --radius-lg: 4px;
+  --radius-xl: 5px;
+  --radius-2xl: 6px;
+  --radius-3xl: 8px;
 }
 
 @theme inline {
@@ -151,12 +181,19 @@
   --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
   --color-action: var(--action);
+  --color-on-action: var(--on-action);
   --color-positive: var(--positive);
   --color-positive-soft: var(--positive-soft);
   --color-negative: var(--negative);
   --color-negative-soft: var(--negative-soft);
   --color-caution: var(--caution);
   --color-caution-soft: var(--caution-soft);
+  --color-side: var(--side);
+  --color-side-raised: var(--side-raised);
+  --color-side-line: var(--side-line);
+  --color-side-fg: var(--side-fg);
+  --color-side-muted: var(--side-muted);
+  --color-side-positive: var(--side-positive);
   --color-tile-1: var(--tile-1);
   --color-tile-2: var(--tile-2);
   --color-tile-3: var(--tile-3);
@@ -164,6 +201,21 @@
   --shadow-pop: var(--shadow-pop);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-archivo);
+}
+
+/* Archivo, set wide: page titles, statements and big numbers. */
+.font-display {
+  font-stretch: 112%;
+  letter-spacing: -0.03em;
+}
+
+/* Small uppercase mono labels: section numbers, column heads, data tags. */
+.label-mono {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 html {

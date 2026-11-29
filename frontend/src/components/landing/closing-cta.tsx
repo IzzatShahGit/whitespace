@@ -1,28 +1,58 @@
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { IsoGrid } from "@/components/brand/iso-grid";
-import { Wordmark } from "@/components/brand/logo";
-import { ButtonLink } from "@/components/ui/button";
 
+import { Wordmark } from "@/components/brand/logo";
+
+// Real figures only: product counts and coverage from the data platform.
+const SCALE = [
+  { value: "24", label: "Exporting countries covered" },
+  { value: "4,796", label: "Sea routes priced" },
+  { value: "87K+", label: "Sanctioned names screened" },
+  { value: "9", label: "Languages, Urdu to Arabic" },
+];
+
+/** 06: why we exist, on the dark frame. */
+export function Vision() {
+  return (
+    <section className="bg-side text-side-fg">
+      <div className="mx-auto max-w-7xl px-4 py-24 sm:px-10 sm:py-32">
+        <p className="label-mono text-accent">06 — Why we exist</p>
+        <p className="mt-7 max-w-5xl font-display text-4xl leading-[1.04] font-bold text-balance sm:text-6xl lg:text-[4.4rem]">
+          Every small maker should see the world market as clearly as a multinational does.
+        </p>
+        <div className="mt-16 grid grid-cols-2 border-t border-side-line lg:grid-cols-4">
+          {SCALE.map((item) => (
+            <div key={item.label} className="pt-7 pr-6">
+              <p className="font-display text-4xl leading-none font-bold text-accent sm:text-5xl">
+                {item.value}
+              </p>
+              <p className="label-mono mt-3 text-side-muted">{item.label}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** The one loud block: the promise again, in International Orange. */
 export function ClosingCta() {
   return (
-    <section className="border-t border-line/70">
-      <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 py-20 text-center sm:px-6 sm:py-28">
-        <span aria-hidden>
-          <IsoGrid className="w-28 sm:w-32" />
-        </span>
-        <h2 className="max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-5xl">
-          Your next market is a gap no one has filled yet.
+    <section className="bg-action text-on-action">
+      <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-20 sm:px-10 sm:py-28 lg:flex-row lg:items-end lg:justify-between">
+        <h2 className="font-display text-[3.25rem] leading-[0.92] font-bold sm:text-7xl xl:text-[6rem]">
+          Find the gap.
+          <br />
+          Ship to it.
         </h2>
-        <p className="max-w-lg text-lg leading-8 text-muted">
-          Tell us what you make. In a minute you’ll know where it sells, and why.
-        </p>
-        <div className="flex flex-col items-center gap-3 sm:flex-row">
-          <ButtonLink href="/signup" size="lg">
-            Start free
-          </ButtonLink>
-          <ButtonLink href="#try" variant="secondary" size="lg">
-            Try it without an account
-          </ButtonLink>
+        <div className="flex flex-col items-start gap-3">
+          <Link
+            href="/signup"
+            className="inline-flex h-14 items-center gap-2 rounded-lg bg-side px-7 text-base font-semibold text-side-fg transition-transform hover:-translate-y-px"
+          >
+            Find my markets, free <ArrowRight className="h-4 w-4" />
+          </Link>
+          <p className="label-mono">No card · 9 languages</p>
         </div>
       </div>
     </section>
@@ -31,43 +61,37 @@ export function ClosingCta() {
 
 export function Footer() {
   return (
-    <footer className="border-t border-line/70 bg-surface">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 md:flex-row md:justify-between">
+    <footer className="bg-side text-side-fg">
+      <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-12 sm:px-10 md:flex-row md:justify-between">
         <div className="max-w-sm">
-          <Wordmark className="text-lg" />
-          <p className="mt-2 text-sm leading-6 text-muted">
+          <Wordmark className="text-lg" inverse />
+          <p className="mt-3 text-sm leading-6 text-side-muted">
             Where to sell, where to buy, from customs data. Guidance, not legal or financial advice.
           </p>
         </div>
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-12 gap-y-2 text-sm">
-          <Link href="/#how-it-works" className="text-muted hover:text-fg">
-            How it works
-          </Link>
-          <Link href="/signup" className="text-muted hover:text-fg">
-            Create an account
-          </Link>
-          <Link href="/#data" className="text-muted hover:text-fg">
-            The data
-          </Link>
-          <Link href="/login" className="text-muted hover:text-fg">
-            Sign in
-          </Link>
-          <Link href="/amazon-best-sellers" className="text-muted hover:text-fg">
-            Amazon best sellers
-          </Link>
-          <Link href="/fba-calculator" className="text-muted hover:text-fg">
-            Amazon FBA calculator
-          </Link>
-          <Link href="/terms" className="text-muted hover:text-fg">
-            Terms
-          </Link>
-          <Link href="/privacy" className="text-muted hover:text-fg">
-            Privacy
-          </Link>
+        <nav aria-label="Footer" className="label-mono grid grid-cols-2 gap-x-12 gap-y-3">
+          {[
+            ["/#product", "Product"],
+            ["/signup", "Create an account"],
+            ["/#data", "The data"],
+            ["/login", "Sign in"],
+            ["/amazon-best-sellers", "Amazon best sellers"],
+            ["/fba-calculator", "FBA calculator"],
+            ["/terms", "Terms"],
+            ["/privacy", "Privacy"],
+          ].map(([href, label]) => (
+            <Link
+              key={href}
+              href={href}
+              className="text-side-muted transition-colors hover:text-side-fg"
+            >
+              {label}
+            </Link>
+          ))}
         </nav>
       </div>
-      <p className="mx-auto max-w-6xl px-4 pb-8 text-xs text-subtle sm:px-6">
-        Trade data: CEPII BACI, Eurostat, US Census Bureau. © 2026 Whitespace.
+      <p className="label-mono mx-auto max-w-7xl px-4 pb-10 text-side-muted sm:px-10">
+        Trade data: CEPII BACI, Eurostat, US Census Bureau · © 2026 Whitespace
       </p>
     </footer>
   );

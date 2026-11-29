@@ -263,7 +263,7 @@ function Composer({ contact, purpose: suggested }: { contact: Contact; purpose: 
         />
       </label>
       <div className="flex flex-wrap items-center gap-3">
-        <Button size="sm" onClick={write} disabled={draft.isPending}>
+        <Button size="sm" variant="tinted" onClick={write} disabled={draft.isPending}>
           <Sparkles /> {draft.isPending ? t("outreach.drafting") : t("outreach.draft")}
         </Button>
         {!editing && (
@@ -325,6 +325,7 @@ function Composer({ contact, purpose: suggested }: { contact: Contact; purpose: 
             </a>
             <Button
               size="sm"
+              variant="tinted"
               className="ms-auto"
               onClick={logIt}
               disabled={!body.trim() || sent.isPending}
@@ -361,6 +362,7 @@ function PasteReply({ contact, onDone }: { contact: Contact; onDone: () => void 
       </label>
       <Button
         size="sm"
+        variant="tinted"
         className="self-start"
         disabled={text.trim().length < 10 || read.isPending}
         onClick={() =>

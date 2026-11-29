@@ -4,8 +4,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, Suspense, useEffect, useState } from "react";
 
+import { AskPanel } from "@/components/chat/ask-panel";
 import { CommandPalette } from "@/components/shell/command-palette";
-import { MobileTabs, Sidebar } from "@/components/shell/sidebar";
+import { MobileTabs, SectionTabs, Sidebar } from "@/components/shell/sidebar";
 import { Topbar } from "@/components/shell/topbar";
 import { NotificationsBell } from "@/components/watch/notifications-bell";
 import { Loading } from "@/components/views/states";
@@ -58,10 +59,12 @@ function SessionGate({ children }: { children: ReactNode }) {
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar user={me.data} actions={<NotificationsBell />} />
+        <SectionTabs />
         <div className="flex flex-1 flex-col pb-20 lg:pb-0">{children}</div>
       </div>
       <MobileTabs />
       <CommandPalette />
+      <AskPanel />
     </div>
   );
 }

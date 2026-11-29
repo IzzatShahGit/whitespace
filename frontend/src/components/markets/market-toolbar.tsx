@@ -54,7 +54,7 @@ export function selectMarkets(
 const TONE_TEXT = { positive: "text-positive", caution: "text-caution", negative: "text-negative" };
 
 const chip =
-  "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm transition-colors duration-150 " +
+  "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3.5 text-sm transition-colors duration-150 " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:h-9";
 
 /** One chip per verdict (with how many markets carry it), plus "All". */
@@ -71,7 +71,7 @@ export function VerdictChips({
 }) {
   const state = (selected: boolean) =>
     selected
-      ? "border-brand bg-brand-soft font-medium text-brand"
+      ? "border-fg bg-surface font-semibold text-fg shadow-[inset_0_0_0_1px_var(--fg)]"
       : "border-line bg-surface text-muted hover:border-line-strong hover:text-fg";
   return (
     <div
@@ -106,7 +106,7 @@ export function VerdictChips({
             );
           })
         : [0, 1, 2, 3].map((i) => (
-            <span key={i} aria-hidden className="skeleton h-10 w-32 shrink-0 rounded-full sm:h-9" />
+            <span key={i} aria-hidden className="skeleton h-10 w-32 shrink-0 rounded-lg sm:h-9" />
           ))}
     </div>
   );

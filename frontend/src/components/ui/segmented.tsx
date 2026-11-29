@@ -56,9 +56,9 @@ export function Segmented<T extends string>({
             aria-checked={selected}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(item.value)}
-            className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand [&>svg]:h-4 [&>svg]:w-4 ${
+            className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3.5 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand [&>svg]:h-4 [&>svg]:w-4 ${
               selected
-                ? "border-brand bg-brand-soft font-medium text-brand"
+                ? "border-fg bg-fg font-semibold text-canvas"
                 : "border-line bg-surface text-muted hover:border-line-strong hover:text-fg"
             }`}
           >

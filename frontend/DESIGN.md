@@ -6,17 +6,23 @@ answers one question in plain words first, then shows the evidence on demand.
 ## Principles
 
 1. **Verdict first, evidence on demand.** Lead with the answer and 3–4 numbers; details go in tabs.
-2. **Orange means "you and your next move"**, as the logo's single orange tile: the primary
-   button, your country on maps and charts. Never a status colour.
-3. **Words beat colour.** Every status has an icon and a label; chart titles state the takeaway.
-4. **Phone-first.** 44px touch targets, bottom tabs, skeletons while loading, nothing hover-only.
-5. **Plain word first, term second.** Explain jargon in place with `<InfoTip>`.
-6. **Your language, your money.** Local currency (lakh/crore) beside USD; chat replies in the
+2. **International Orange means "you and your next move"**, as the logo's single orange tile:
+   the primary button (with ink text, never white), your country on maps and charts, the
+   active nav marker. Never a status colour. On light pages orange _text_ uses Rust
+   (`text-accent-strong`).
+3. **Designed, not generated.** Sharp 4–6px corners (the radius tokens are overridden in
+   globals.css), hairlines instead of shadows, numbered sections, `label-mono` for labels
+   and column heads, real data as the picture. No pill badges, gradients or icon-in-a-box
+   decoration on new work.
+4. **Words beat colour.** Every status has an icon and a label; chart titles state the takeaway.
+5. **Phone-first.** 44px touch targets, bottom tabs, skeletons while loading, nothing hover-only.
+6. **Plain word first, term second.** Explain jargon in place with `<InfoTip>`.
+7. **Your language, your money.** Local currency (lakh/crore) beside USD; chat replies in the
    user's language (`dir="auto"` on user-written and model-written text).
-7. **Calm density.** Lists and tables over walls of cards; one primary action per view.
+8. **Calm density.** Lists and tables over walls of cards; one primary action per view.
    No box inside a box inside a box: inside a card use rows with dividers or a
    `bg-surface-2` well, not more bordered cards. A row of numbers is one `<StatGroup>`.
-8. **Orange once per view.** The one orange `<Button>` is the next business step (deal
+9. **Orange once per view.** The one orange `<Button>` is the next business step (deal
    sheet, draft, check). Everything else is `secondary` or `ghost`; AI helpers don't get
    orange just for being AI.
 
@@ -25,27 +31,40 @@ answers one question in plain words first, then shows the evidence on demand.
 Never write hex colours in components; use the semantic utilities. Light is the default; dark
 follows the device or the user's choice (Settings → Appearance), via `data-theme` on `<html>`.
 
-| Use                                 | Utility                                                                      |
-| ----------------------------------- | ---------------------------------------------------------------------------- |
-| Page / card / hover well            | `bg-canvas` / `bg-surface` / `bg-surface-2`                                  |
-| Borders (decorative / inputs)       | `border-line` / `border-line-strong`                                         |
-| Text primary / secondary / tertiary | `text-fg` / `text-muted` / `text-subtle`                                     |
-| Links, active nav, focus            | `text-brand`, `bg-brand-soft`, `ring-brand/…`                                |
-| Primary button (orange)             | `<Button>` (uses `bg-action`) — don't hand-roll                              |
-| "You" marks in charts               | `var(--chart-exporter)`, `text-accent-strong` for small text                 |
-| Status                              | `positive`, `caution`, `negative` (+ `-soft` backgrounds) via `<Badge tone>` |
-| Map shades                          | `var(--map-1)` … `var(--map-5)`, `var(--map-empty)`                          |
-| Elevation                           | `shadow-card` (cards), `shadow-pop` (menus, dialogs)                         |
+| Use                                            | Utility                                                                                          |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Page (Mist) / card / hover well                | `bg-canvas` / `bg-surface` / `bg-surface-2`                                                      |
+| Dark frame (sidebar, phone tabs, landing hero) | `bg-side`, `text-side-fg` / `-muted`, `border-side-line`, `bg-side-raised`, `text-side-positive` |
+| Borders (decorative / inputs)                  | `border-line` / `border-line-strong`                                                             |
+| Text primary / secondary / tertiary            | `text-fg` / `text-muted` / `text-subtle`                                                         |
+| Links, active nav, focus                       | `text-brand`, `bg-brand-soft`, `ring-brand/…`                                                    |
+| Primary button (orange)                        | `<Button>` (uses `bg-action`) — don't hand-roll                                                  |
+| "You" marks in charts                          | `var(--chart-exporter)`, `text-accent-strong` for small text                                     |
+| Status                                         | `positive`, `caution`, `negative` (+ `-soft` backgrounds) via `<Badge tone>`                     |
+| Map shades                                     | `var(--map-1)` … `var(--map-5)`, `var(--map-empty)`                                              |
+| Elevation                                      | `shadow-card` (cards), `shadow-pop` (menus, dialogs)                                             |
 
 Verdict tones (`VERDICT_TONE` in components/markets/verdict.tsx): go/grow → positive,
-test/defend → caution, care/hard → negative. Use `<VerdictBadge>`; don't restyle verdicts.
+test/defend → caution, care/hard → negative. Use `<VerdictBadge>` (or `<VerdictMark>`, a square
+plus words, inside tables); don't restyle verdicts.
+
+## Navigation (components/shell/nav.ts)
+
+Two modes, four places each (`SECTIONS`): Export = Today, Markets, Buyers, Deals; Amazon =
+Today, Product ideas, Profit calculator, Suppliers. A place with several pages shows them as
+`<SectionTabs>` under the top bar. Ask AI is a side panel on every page (top-bar button or ⌘J;
+`openAsk(question)` from components/chat/ask-panel opens it with a question ready). Ask
+buttons are `secondary`, never orange. A new page
+goes into `NAV` and into one section's `pages`.
 
 ## Type, shape, motion
 
-- Geist. Page title `text-2xl sm:text-3xl font-semibold tracking-tight`; section title
+- Archivo (wide, `font-display`) for page titles, statements and big numbers; Geist for
+  everything you read; Geist Mono via `label-mono` for small uppercase labels. Section title
   `text-base/lg font-semibold`; body `text-sm`/`text-[15px]`; **never below `text-xs` (12px)**.
   Numbers `tabular-nums`.
-- Radius: chips `rounded-full`, inputs/buttons `rounded-xl`, cards `rounded-2xl`, dialogs `rounded-3xl`.
+- Radius: the `rounded-lg/xl/2xl/3xl` utilities resolve to 4/5/6/8px. Chips may stay
+  `rounded-full`; badges are `rounded-[3px]`.
 - Motion: hover 120–200ms; menus `pop-in`; first paint of a page section may use `rise-in`
   with `--delay` (≤ 250ms total stagger). No looping animation inside the app. Everything is
   disabled under `prefers-reduced-motion` (handled in globals.css).

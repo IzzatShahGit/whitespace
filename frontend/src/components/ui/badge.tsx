@@ -26,7 +26,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full font-medium whitespace-nowrap ${toneClass[tone]} ${
+      className={`inline-flex items-center gap-1 rounded-[3px] font-medium whitespace-nowrap ${toneClass[tone]} ${
         size === "md"
           ? "px-3 py-1 text-sm [&>svg]:h-4 [&>svg]:w-4"
           : "px-2 py-0.5 text-xs [&>svg]:h-3.5 [&>svg]:w-3.5"

@@ -145,7 +145,7 @@ export function CountryMultiSelect({
               key={c.code}
               type="button"
               onClick={() => add(c.code)}
-              className="inline-flex min-h-8 items-center gap-1 rounded-full border border-line bg-surface px-3 text-sm text-muted transition-colors hover:border-line-strong hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-line bg-surface px-3 text-sm text-muted transition-colors hover:border-line-strong hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             >
               <Plus aria-hidden className="h-3.5 w-3.5" />
               {c.name}
@@ -161,7 +161,7 @@ export function CountryMultiSelect({
             return (
               <li
                 key={code}
-                className="pop-in flex items-center gap-1 rounded-full bg-brand-soft py-1 pr-1 pl-3 text-sm font-medium text-brand"
+                className="pop-in flex items-center gap-1 rounded-lg bg-brand-soft py-1 pr-1 pl-3 text-sm font-medium text-brand"
               >
                 {name}
                 <button

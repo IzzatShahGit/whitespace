@@ -7597,6 +7597,51 @@
           }
         }
       }
+    },
+    "/api/v1/public/ideas/profits": {
+      "get": {
+        "tags": [
+          "ideas"
+        ],
+        "summary": "Idea Profits",
+        "description": "The FBA calculator's answer for each best seller in a category: profit per unit,\nmargin, cash for a first order, or why a product can't be priced.",
+        "operationId": "idea_profits_api_v1_public_ideas_profits_get",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Amazon category key, e.g. home",
+              "title": "Category"
+            },
+            "description": "Amazon category key, e.g. home"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdeaProfitsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -11680,6 +11725,45 @@
         ],
         "title": "HsPick"
       },
+      "IdeaProfitsOut": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "captured_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Captured At"
+          },
+          "units": {
+            "type": "integer",
+            "title": "Units",
+            "description": "First order size assumed for every product"
+          },
+          "monthly_sales": {
+            "type": "integer",
+            "title": "Monthly Sales",
+            "description": "Units sold a month assumed for every product"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemProfit"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "category",
+          "captured_at",
+          "units",
+          "monthly_sales",
+          "items"
+        ],
+        "title": "IdeaProfitsOut"
+      },
       "IdeasOut": {
         "properties": {
           "categories": {
@@ -11861,6 +11945,52 @@
           "drafted_by"
         ],
         "title": "IntroOut"
+      },
+      "ItemProfit": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "profit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfitGlance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "code",
+                  "size",
+                  "price",
+                  "cost",
+                  "oversize",
+                  "route",
+                  "duty"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missing",
+            "description": "Why there's no estimate: no code, no size, no Amazon price, no supplier price, too big for standard size, no shipping route, or no duty data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rank",
+          "profit",
+          "missing"
+        ],
+        "title": "ItemProfit"
       },
       "LandedCost": {
         "properties": {
@@ -13956,6 +14086,59 @@
           "updated_at"
         ],
         "title": "ProfileOut"
+      },
+      "ProfitGlance": {
+        "properties": {
+          "profit_usd": {
+            "type": "number",
+            "title": "Profit Usd",
+            "description": "Profit per unit sold"
+          },
+          "margin": {
+            "type": "number",
+            "title": "Margin",
+            "description": "Net margin, 0.21 = 21%"
+          },
+          "cash_usd": {
+            "type": "number",
+            "title": "Cash Usd",
+            "description": "Cash needed for the first order"
+          },
+          "payback_months": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payback Months"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "positive",
+              "neutral",
+              "negative"
+            ],
+            "title": "Tone"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/CountryOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profit_usd",
+          "margin",
+          "cash_usd",
+          "payback_months",
+          "tone",
+          "origin"
+        ],
+        "title": "ProfitGlance",
+        "description": "The FBA calculator's answer for one best seller, at its Amazon price, typical freight."
       },
       "ProvidersOut": {
         "properties": {

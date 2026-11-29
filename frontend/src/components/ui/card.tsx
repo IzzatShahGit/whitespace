@@ -26,7 +26,7 @@ export function CardHeader({
     <div className="flex items-start justify-between gap-4">
       <div className="flex min-w-0 items-start gap-3">
         {icon && (
-          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand [&>svg]:h-[18px] [&>svg]:w-[18px]">
+          <span className="mt-0.5 flex shrink-0 text-subtle [&>svg]:h-[18px] [&>svg]:w-[18px]">
             {icon}
           </span>
         )}
@@ -56,7 +56,9 @@ export function PageHeader({
     <header className="rise-in flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow && <div className="mb-2 text-sm text-muted">{eyebrow}</div>}
-        <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{title}</h1>
+        <h1 className="font-display text-2xl font-bold text-balance sm:text-[2rem] sm:leading-tight">
+          {title}
+        </h1>
         {description && <p className="mt-2 max-w-2xl text-pretty text-muted">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}

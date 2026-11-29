@@ -1,4 +1,4 @@
-import { ArrowRight, Check, ShoppingCart } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { SectionIntro } from "@/components/landing/section";
 import { ButtonLink } from "@/components/ui/button";
@@ -11,40 +11,39 @@ const POINTS = [
   "Profit per unit, cash needed for the first order and months to pay it back",
 ];
 
-/** The free Amazon FBA calculator: a signed-out tool, and the way many sellers find us. */
+/** 05: the free Amazon tools, a signed-out way in for sellers. */
 export function AmazonBand() {
   return (
-    <section id="amazon" className="scroll-mt-16 border-t border-line/70">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-2 lg:gap-16">
+    <section id="amazon" className="scroll-mt-16 border-t border-line">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-12 px-4 py-24 sm:px-10 lg:grid-cols-2 lg:gap-16">
         <div>
-          <SectionIntro eyebrow="New · free, no sign-up" title="Thinking of selling on Amazon?">
-            Before you order stock, see what one unit really earns on Amazon US, from your
-            supplier&apos;s port to the customer&apos;s door.
+          <SectionIntro
+            eyebrow="05 — For Amazon sellers"
+            title="Know the profit before you order stock."
+          >
+            What one unit really earns on Amazon US, from your supplier&apos;s port to the
+            customer&apos;s door. Free, no sign-up.
           </SectionIntro>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href="/amazon-best-sellers" size="lg" variant="secondary">
-              This week&apos;s best sellers <ArrowRight className="h-4 w-4" aria-hidden />
+          <div className="mt-9 flex flex-wrap gap-3">
+            <ButtonLink href="/fba-calculator" size="lg" variant="secondary">
+              Try the FBA calculator <ArrowRight />
             </ButtonLink>
-            <ButtonLink href="/fba-calculator" size="lg" variant="ghost">
-              Try the FBA calculator
+            <ButtonLink href="/amazon-best-sellers" size="lg" variant="ghost">
+              This week&apos;s best sellers
             </ButtonLink>
           </div>
         </div>
-        <ul className="flex flex-col gap-3">
-          {POINTS.map((point) => (
+        <ul className="border-t-2 border-fg">
+          {POINTS.map((point, i) => (
             <li
               key={point}
-              className="flex items-start gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card"
+              className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-3 border-b border-line py-4"
             >
-              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
-                <Check className="h-3.5 w-3.5" aria-hidden />
-              </span>
-              <span className="text-sm leading-6">{point}</span>
+              <span className="label-mono pt-0.5 text-muted">0{i + 1}</span>
+              <span className="text-base leading-7">{point}</span>
             </li>
           ))}
-          <li className="flex items-center gap-2 ps-1 text-xs text-subtle">
-            <ShoppingCart className="h-3.5 w-3.5" aria-hidden /> Amazon US, standard-size items
-          </li>
+          <li className="label-mono pt-3 text-subtle">Amazon US, standard-size items</li>
         </ul>
       </div>
     </section>

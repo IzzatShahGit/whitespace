@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -102,3 +103,34 @@ class IdeasOut(BaseModel):
     categories: list[AmazonCategoryOut]
     amazon: AmazonBestsellersOut | None = Field(description="None until the first capture")
     imports: ImportTrends | None
+
+
+ProfitMissing = Literal["code", "size", "price", "cost", "oversize", "route", "duty"]
+
+
+class ProfitGlance(BaseModel):
+    """The FBA calculator's answer for one best seller, at its Amazon price, typical freight."""
+
+    profit_usd: float = Field(description="Profit per unit sold")
+    margin: float = Field(description="Net margin, 0.21 = 21%")
+    cash_usd: float = Field(description="Cash needed for the first order")
+    payback_months: float | None
+    tone: Literal["positive", "neutral", "negative"]
+    origin: CountryOut
+
+
+class ItemProfit(BaseModel):
+    rank: int
+    profit: ProfitGlance | None
+    missing: ProfitMissing | None = Field(
+        description="Why there's no estimate: no code, no size, no Amazon price, no "
+        "supplier price, too big for standard size, no shipping route, or no duty data"
+    )
+
+
+class IdeaProfitsOut(BaseModel):
+    category: str
+    captured_at: datetime
+    units: int = Field(description="First order size assumed for every product")
+    monthly_sales: int = Field(description="Units sold a month assumed for every product")
+    items: list[ItemProfit]

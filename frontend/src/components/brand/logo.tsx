@@ -2,20 +2,28 @@ import Link from "next/link";
 
 import { IsoGrid } from "./iso-grid";
 
-export function Wordmark({ className = "" }: { className?: string }) {
+/** "whitespace" in the display face. `inverse` is for dark frames (sidebar, hero). */
+export function Wordmark({
+  className = "",
+  inverse = false,
+}: {
+  className?: string;
+  inverse?: boolean;
+}) {
   return (
-    <span className={`tracking-tight ${className}`}>
-      <span className="font-bold text-fg">white</span>
-      <span className="font-light text-muted">space</span>
+    <span
+      className={`font-display font-bold tracking-[-0.02em] ${inverse ? "text-side-fg" : "text-fg"} ${className}`}
+    >
+      whitespace
     </span>
   );
 }
 
-export function Logo({ href = "/" }: { href?: string }) {
+export function Logo({ href = "/", inverse = false }: { href?: string; inverse?: boolean }) {
   return (
     <Link href={href} className="group flex items-center gap-2.5" aria-label="Whitespace home">
       <IsoGrid className="h-8 w-auto transition-transform duration-300 group-hover:-translate-y-0.5" />
-      <Wordmark className="text-xl" />
+      <Wordmark className="text-xl" inverse={inverse} />
     </Link>
   );
 }

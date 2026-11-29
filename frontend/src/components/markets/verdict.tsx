@@ -68,6 +68,28 @@ export function VerdictBadge({
   );
 }
 
+const MARK_CLASS: Record<Tone, string> = {
+  positive: "bg-positive",
+  caution: "bg-caution",
+  negative: "bg-negative",
+  neutral: "bg-subtle",
+  brand: "bg-brand",
+  accent: "bg-accent",
+};
+
+/** For tables: a small square in the verdict's colour and its words, no bubble. */
+export function VerdictMark({ verdict }: { verdict: Pick<Verdict, "action" | "headline"> }) {
+  return (
+    <span className="inline-flex items-center gap-2 text-sm whitespace-nowrap">
+      <span
+        aria-hidden
+        className={`h-2 w-2 shrink-0 ${MARK_CLASS[VERDICT_TONE[verdict.action]]}`}
+      />
+      {verdict.headline}
+    </span>
+  );
+}
+
 /** Compact chips: the signal title, with the figure on hover/focus. */
 export function SignalChips({ signals }: { signals: Signal[] }) {
   return (

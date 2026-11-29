@@ -5,7 +5,7 @@ import { Plus, Sprout } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
-import { VerdictBadge } from "@/components/markets/verdict";
+import { VerdictMark } from "@/components/markets/verdict";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { useGrowRange } from "@/lib/api/grow";
@@ -51,40 +51,56 @@ export function GrowRange({ profile }: { profile: Profile }) {
         title="Grow your range"
         description={`Products close to yours that ${profile.exporter.name} already exports competitively, and where they sell best.`}
       />
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
         {ideas.data.ideas.slice(0, all ? undefined : 3).map((idea) => (
-          <li
-            key={idea.product.hs6}
-            className="flex flex-col gap-2 rounded-xl border border-line p-4 transition-colors hover:border-line-strong"
-          >
+          <li key={idea.product.hs6} className="flex min-w-0 flex-col gap-3 bg-surface p-4">
             <Link href={`/app/markets/${idea.product.hs6}`} className="group flex flex-col gap-1">
-              <span className="font-medium group-hover:text-brand">
+              <span className="font-semibold group-hover:text-brand">
                 {capitalize(idea.product.name)}
               </span>
               <span className="line-clamp-2 text-xs text-subtle" title={idea.product.description}>
                 {shortProductName(idea.product.description)} · HS {idea.product.hs6}
               </span>
-              <span className="text-xs text-muted">
-                {idea.strong_markets} strong of {idea.markets} markets
-                {idea.same_family ? " · same family as yours" : ""}
-              </span>
             </Link>
-            <div className="flex items-center justify-between gap-2 text-sm">
-              <span className="truncate">
-                Best: {idea.top.market.name}{" "}
-                <span className="text-xs text-muted">{money(idea.top.market_imports_usd)}</span>
-              </span>
-              <VerdictBadge verdict={idea.top.verdict} />
+            <dl className="flex flex-col gap-1.5 text-sm">
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="label-mono text-muted">Best market</dt>
+                <dd className="truncate font-medium">
+                  {idea.top.market.name}{" "}
+                  <span className="text-xs font-normal text-muted tabular-nums">
+                    {money(idea.top.market_imports_usd)}
+                  </span>
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="label-mono text-muted">Verdict</dt>
+                <dd>
+                  <VerdictMark verdict={idea.top.verdict} />
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="label-mono text-muted">Strong in</dt>
+                <dd className="text-muted tabular-nums">
+                  {idea.strong_markets} of {idea.markets} markets
+                </dd>
+              </div>
+            </dl>
+            <div className="mt-auto flex items-center justify-between gap-2 pt-1">
+              {idea.same_family ? (
+                <span className="label-mono text-subtle">Same family as yours</span>
+              ) : (
+                <span />
+              )}
+              <button
+                type="button"
+                disabled={full || save.isPending}
+                title={full ? `You can track up to ${MAX_PRODUCTS} products` : undefined}
+                onClick={() => add(idea.product.hs6)}
+                className="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline disabled:text-subtle disabled:no-underline"
+              >
+                <Plus className="h-4 w-4" /> Add to my products
+              </button>
             </div>
-            <button
-              type="button"
-              disabled={full || save.isPending}
-              title={full ? `You can track up to ${MAX_PRODUCTS} products` : undefined}
-              onClick={() => add(idea.product.hs6)}
-              className="mt-1 inline-flex items-center gap-1 self-start text-xs font-medium text-brand hover:underline disabled:text-subtle disabled:no-underline"
-            >
-              <Plus className="h-3.5 w-3.5" /> Add to my products
-            </button>
           </li>
         ))}
       </ul>

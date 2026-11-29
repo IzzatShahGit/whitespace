@@ -8,6 +8,7 @@ import {
   Moon,
   Search,
   SlidersHorizontal,
+  Sparkles,
   Sun,
   UserRound,
 } from "lucide-react";
@@ -15,7 +16,9 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { Logo } from "@/components/brand/logo";
+import { openAsk } from "@/components/chat/ask-panel";
 import { openSearch } from "@/components/shell/command-palette";
+import { ModeSwitch } from "@/components/shell/sidebar";
 import { MenuItem, Popover } from "@/components/ui/menu";
 import type { User } from "@/lib/api/queries";
 import { signOut } from "@/lib/auth";
@@ -35,7 +38,7 @@ export function Avatar({ name, size = "h-9 w-9 text-sm" }: { name: string; size?
   return (
     <span
       aria-hidden
-      className={`flex ${size} items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-strong font-semibold text-on-brand shadow-card`}
+      className={`flex ${size} items-center justify-center rounded-lg bg-fg font-semibold text-canvas`}
     >
       {initials(name)}
     </span>
@@ -131,11 +134,11 @@ function ProfileMenu({ user }: { user: User }) {
   );
 }
 
-/** Search on the left, notifications and the account menu on the right. */
+/** Search on the left; Ask AI, notifications and the account menu on the right. */
 export function Topbar({ user, actions }: { user: User; actions?: ReactNode }) {
   const t = useT();
   return (
-    <header className="sticky top-0 z-20 border-b border-line/70 bg-canvas/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-20 border-b border-line bg-surface">
       <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
         <div className="lg:hidden">
           <Logo href="/app" />
@@ -143,17 +146,32 @@ export function Topbar({ user, actions }: { user: User; actions?: ReactNode }) {
         <button
           type="button"
           onClick={openSearch}
-          className="ml-auto flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm text-subtle shadow-card transition-colors hover:border-brand/40 hover:text-muted sm:w-80 lg:ml-0"
+          className="ml-auto flex h-10 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm text-subtle transition-colors hover:border-line-strong hover:text-muted sm:w-80 lg:ml-0"
           aria-label="Search"
         >
           <Search className="h-4 w-4" />
           <span className="hidden flex-1 text-start sm:block">{t("shell.search")}</span>
-          <kbd className="hidden rounded-md border border-line px-1.5 text-xs sm:block">⌘K</kbd>
+          <kbd className="label-mono hidden text-subtle sm:block">⌘K</kbd>
         </button>
         <div className="flex items-center gap-2 sm:ml-auto">
+          <div className="hidden sm:block lg:hidden">
+            <ModeSwitch variant="bar" />
+          </div>
+          <button
+            type="button"
+            onClick={() => openAsk()}
+            className="hidden h-10 items-center gap-2 rounded-lg border border-line px-3 text-sm font-semibold text-fg transition-colors hover:border-line-strong hover:bg-surface-2 lg:flex"
+          >
+            <Sparkles className="h-4 w-4 text-accent-strong" />
+            {t("nav.askAi")}
+            <kbd className="label-mono text-subtle">⌘J</kbd>
+          </button>
           {actions}
           <ProfileMenu user={user} />
         </div>
+      </div>
+      <div className="border-t border-line px-4 py-2 sm:hidden">
+        <ModeSwitch variant="bar" />
       </div>
     </header>
   );

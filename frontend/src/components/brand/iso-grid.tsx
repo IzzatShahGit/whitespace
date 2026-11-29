@@ -100,7 +100,7 @@ export function IsoGrid({
                 [cx, cy + H / 2 + D * 0.6],
                 [cx - W / 2, cy + D * 0.6],
               ])}
-              fill="#2c2a22"
+              fill="var(--tile-side-r)"
               stroke="var(--accent)"
               strokeWidth={2}
               strokeDasharray="7 5"

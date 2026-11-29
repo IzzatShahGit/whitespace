@@ -21,3 +21,18 @@ export function useIdeas() {
     staleTime: 15 * 60 * 1000,
   });
 }
+
+export type IdeaProfits = components["schemas"]["IdeaProfitsOut"];
+export type ItemProfit = components["schemas"]["ItemProfit"];
+
+/** The FBA calculator's answer for each best seller in a category (server-cached per
+ * weekly list). Slow the first time a list is priced, so it loads after the list. */
+export function useIdeaProfits(category: string) {
+  return useQuery({
+    queryKey: ["ideas", "profits", category],
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/public/ideas/profits", { params: { query: { category } } })),
+    staleTime: 15 * 60 * 1000,
+    retry: false,
+  });
+}

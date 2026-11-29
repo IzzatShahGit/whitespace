@@ -10,7 +10,6 @@ import {
   Sparkles,
   Star,
   TrendingUp,
-  Trophy,
 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -27,7 +26,9 @@ import {
   type BestsellerItem,
   type CategoryTrend,
   type Ideas,
+  type ItemProfit,
   type RisingProduct,
+  useIdeaProfits,
   useIdeas,
 } from "@/lib/api/ideas";
 import { money, monthLabel, signedPercent } from "@/lib/format";
@@ -89,12 +90,6 @@ function amazonParams(item: BestsellerItem): Params {
     src: "amazon",
     an: item.name.slice(0, 110),
   };
-}
-
-/** Past Amazon's standard size (18 x 14 x 8 in, 20 lb): the calculator can't price it. */
-function oversize(item: BestsellerItem): boolean {
-  const s = item.size;
-  return Boolean(s && (s.length_in > 18 || s.width_in > 14 || s.height_in > 8 || s.weight_lb > 20));
 }
 
 function date(iso: string): string {
@@ -163,6 +158,18 @@ function AmazonList({ data, category, go }: { data: Ideas; category: AmazonCateg
   const t = useT();
   const amazon = data.amazon;
   const list = amazon?.lists.find((l) => l.category.key === category.key);
+  const profits = useIdeaProfits(category.key);
+  const [sort, setSort] = useState<"rank" | "profit">("rank");
+  const byRank = new Map((profits.data?.items ?? []).map((p) => [p.rank, p]));
+  const value = (item: BestsellerItem) => byRank.get(item.rank)?.profit?.profit_usd;
+  const items = [...(list?.items ?? [])].sort((a, b) => {
+    if (sort === "rank") return a.rank - b.rank;
+    const pa = value(a);
+    const pb = value(b);
+    if (pa === undefined || pb === undefined)
+      return pa === pb ? a.rank - b.rank : pa === undefined ? 1 : -1;
+    return pb - pa;
+  });
   let description: string | undefined;
   if (amazon) {
     description = t("ideas.amazon.captured", { date: date(amazon.captured_at) });
@@ -172,32 +179,75 @@ function AmazonList({ data, category, go }: { data: Ideas; category: AmazonCateg
     }
   }
   return (
-    <Card className="rise-in p-4 sm:p-6">
-      <CardHeader
-        icon={<Trophy />}
-        title={`${t("ideas.amazon.title")}: ${category.label}`}
-        description={description}
-      />
-      <a
-        href={category.bestsellers_url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm text-brand hover:underline sm:ms-12"
-      >
-        {t("ideas.amazon.openLive")} <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-      </a>
+    <section className="rise-in flex min-w-0 flex-col gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold tracking-tight">
+            {t("ideas.amazon.title")}: {category.label}
+          </h2>
+          <p className="mt-0.5 text-sm text-muted">
+            {description}
+            {" · "}
+            <a
+              href={category.bestsellers_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-brand hover:underline"
+            >
+              {t("ideas.amazon.openLive")} <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+            </a>
+          </p>
+        </div>
+        {list && (
+          <div
+            role="group"
+            aria-label={t("ideas.profit.sort")}
+            className="grid grid-cols-2 gap-1 rounded-lg bg-surface-2 p-1"
+          >
+            {(["rank", "profit"] as const).map((key) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={sort === key}
+                onClick={() => setSort(key)}
+                className={`h-8 rounded-[4px] px-3 text-xs font-medium transition-colors ${
+                  sort === key ? "bg-surface text-fg shadow-card" : "text-muted hover:text-fg"
+                }`}
+              >
+                {t(key === "rank" ? "ideas.profit.byRank" : "ideas.profit.byProfit")}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
       {!amazon ? (
-        <p className="mt-4 text-sm text-muted">{t("ideas.amazon.empty")}</p>
+        <p className="text-sm text-muted">{t("ideas.amazon.empty")}</p>
       ) : !list ? (
-        <p className="mt-4 text-sm text-muted">{t("ideas.amazon.none")}</p>
+        <p className="text-sm text-muted">{t("ideas.amazon.none")}</p>
       ) : (
-        <ol className="mt-4 divide-y divide-line">
-          {list.items.map((item) => (
-            <BestsellerRow key={item.rank} item={item} go={go} />
-          ))}
-        </ol>
+        <>
+          <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {items.map((item) => (
+              <BestsellerCard
+                key={item.rank}
+                item={item}
+                go={go}
+                profit={byRank.get(item.rank)}
+                loading={profits.isPending}
+              />
+            ))}
+          </ol>
+          {profits.data && (
+            <p className="text-xs leading-5 text-subtle">
+              {t("ideas.profit.assumptions", {
+                units: profits.data.units,
+                sales: profits.data.monthly_sales,
+              })}
+            </p>
+          )}
+        </>
       )}
-    </Card>
+    </section>
   );
 }
 
@@ -222,18 +272,86 @@ function Movement({ item }: { item: BestsellerItem }) {
   );
 }
 
-function BestsellerRow({ item, go }: { item: BestsellerItem; go: Links }) {
+const TONE_TEXT = { positive: "text-positive", neutral: "text-fg", negative: "text-negative" };
+
+/** The calculator's answer on the card, or why there isn't one. */
+function ProfitStrip({ profit, loading }: { profit: ItemProfit | undefined; loading: boolean }) {
   const t = useT();
-  const profit = go.profit(amazonParams(item));
-  const start = item.start;
+  if (loading) return <Skeleton className="h-16" />;
+  if (!profit) return null;
+  const p = profit.profit;
+  if (!p) {
+    return (
+      <p className="rounded-lg bg-surface-2 px-3 py-2.5 text-xs leading-5 text-muted">
+        {t(`ideas.profit.missing.${profit.missing ?? "code"}`)}
+      </p>
+    );
+  }
   return (
-    <li className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 gap-y-3 py-4 sm:grid-cols-[2rem_minmax(0,1fr)_auto] sm:items-center">
-      <span className="pt-0.5 text-sm font-semibold text-muted tabular-nums">#{item.rank}</span>
+    <div className="flex flex-col gap-1.5">
+      <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-line bg-line">
+        {[
+          [
+            t("ideas.profit.perUnit"),
+            `${p.profit_usd < 0 ? "−" : ""}$${Math.abs(p.profit_usd).toFixed(2)}`,
+            TONE_TEXT[p.tone],
+          ],
+          [t("ideas.profit.margin"), `${Math.round(p.margin * 100)}%`, TONE_TEXT[p.tone]],
+          [t("ideas.profit.toStart"), money(p.cash_usd), "text-fg"],
+        ].map(([label, value, tone]) => (
+          <div key={label} className="bg-surface px-2.5 py-2">
+            <dt className="label-mono text-muted">{label}</dt>
+            <dd className={`mt-0.5 text-base font-bold tabular-nums ${tone}`}>
+              {value}
+              {label === t("ideas.profit.perUnit") && (
+                <span className="text-xs font-normal text-muted">{t("ideas.profit.unit")}</span>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-xs text-muted">
+        {t("ideas.profit.from", { country: p.origin.name })}
+        {p.payback_months !== null
+          ? ` · ${t("ideas.profit.payback", { months: p.payback_months })}`
+          : ` · ${t("ideas.profit.noPayback")}`}
+      </p>
+    </div>
+  );
+}
+
+function BestsellerCard({
+  item,
+  go,
+  profit,
+  loading,
+}: {
+  item: BestsellerItem;
+  go: Links;
+  profit: ItemProfit | undefined;
+  loading: boolean;
+}) {
+  const t = useT();
+  const href = go.profit(amazonParams(item));
+  const plain = item.plain_name ?? item.product_name;
+  return (
+    <li className="flex min-w-0 flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="flex items-center gap-2">
+          <span className="label-mono text-fg">#{item.rank}</span>
+          <Movement item={item} />
+        </span>
+        {item.bought && <span className="text-xs font-medium text-positive">{item.bought}</span>}
+      </div>
       <div className="min-w-0">
-        <Link href={profit} className="line-clamp-2 text-sm font-medium hover:text-brand">
-          {item.name}
+        <Link
+          href={href}
+          className="line-clamp-2 text-[15px] leading-snug font-semibold hover:text-brand"
+        >
+          {plain ? plain.charAt(0).toUpperCase() + plain.slice(1) : item.name}
         </Link>
-        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+        {plain && <p className="mt-0.5 line-clamp-1 text-xs text-muted">{item.name}</p>}
+        <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
           {item.price_usd !== null && (
             <span className="font-semibold text-fg tabular-nums">
               ${item.price_usd.toFixed(2)}
@@ -251,34 +369,12 @@ function BestsellerRow({ item, go }: { item: BestsellerItem; go: Links }) {
                 ` · ${t("ideas.amazon.reviews", { count: item.reviews.toLocaleString("en") })}`}
             </span>
           )}
-          {item.bought && <span className="text-positive">{item.bought}</span>}
-          <Movement item={item} />
-        </div>
-        <p className="mt-1 text-xs text-subtle">
-          {item.hs6 ? (
-            <>
-              {t("ideas.amazon.code")}: {item.product_name} ({item.hs6})
-              {start &&
-                ` · ${
-                  start.unit_cost_usd !== null
-                    ? t("ideas.amazon.startCost", {
-                        country: start.origin.name,
-                        cost: `$${start.unit_cost_usd.toFixed(2)}`,
-                      })
-                    : t("ideas.amazon.startCountry", { country: start.origin.name })
-                }`}
-            </>
-          ) : (
-            t("ideas.amazon.noCode")
-          )}
         </p>
-        {oversize(item) && (
-          <p className="mt-1 text-xs text-caution">{t("ideas.amazon.oversize")}</p>
-        )}
       </div>
-      <div className="col-start-2 flex items-center gap-2 sm:col-start-3">
-        <Link href={profit} className={buttonClass("tinted", "flex-1 sm:flex-none")}>
-          <Calculator aria-hidden /> {t("ideas.actions.profit")} <ArrowRight aria-hidden />
+      <ProfitStrip profit={profit} loading={loading} />
+      <div className="mt-auto flex items-center gap-2 pt-1">
+        <Link href={href} className={buttonClass("tinted", "flex-1", "sm")}>
+          <Calculator aria-hidden /> {t("ideas.profit.fullMath")} <ArrowRight aria-hidden />
         </Link>
         <a
           href={item.url}
@@ -286,7 +382,7 @@ function BestsellerRow({ item, go }: { item: BestsellerItem; go: Links }) {
           rel="noopener noreferrer"
           aria-label={t("ideas.amazon.view")}
           title={t("ideas.amazon.view")}
-          className={buttonClass("ghost", "w-10 px-0")}
+          className={buttonClass("ghost", "w-9 px-0", "sm")}
         >
           <ExternalLink aria-hidden />
         </a>
@@ -311,50 +407,74 @@ function HotCategories({
   const t = useT();
   const measured = new Set(trends.map((tr) => tr.category.key));
   const unmeasured = categories.filter((c) => !measured.has(c.key));
+  // Ranked by the latest quarter: the yearly figure fell almost everywhere after the
+  // tariffs, so it says little about which categories are picking up now.
+  const recent = (tr: CategoryTrend) => tr.recent_growth ?? tr.growth ?? -9;
+  const sorted = [...trends].sort((a, b) => recent(b) - recent(a));
+  const rising = sorted.filter((tr) => recent(tr) >= 0);
+  const falling = sorted.filter((tr) => recent(tr) < 0);
+  const row = (tr: CategoryTrend) => {
+    const change = tr.recent_growth ?? tr.growth;
+    return (
+      <li key={tr.category.key}>
+        <button
+          type="button"
+          onClick={() => onSelect(tr.category.key)}
+          aria-pressed={tr.category.key === selected}
+          className={`grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-3 py-2 text-start text-sm transition-colors hover:bg-surface-2 ${
+            tr.category.key === selected ? "bg-surface-2 font-semibold" : ""
+          }`}
+        >
+          <span className="min-w-0">
+            <span className="block truncate">{tr.category.label}</span>
+            <span className="block text-xs font-normal text-subtle tabular-nums">
+              {money(tr.imports_usd)} {t("ideas.hot.perYear")}
+              {tr.growth !== null && ` · ${t("ideas.hot.year")} ${signedPercent(tr.growth)}`}
+            </span>
+          </span>
+          {change !== null && (
+            <span
+              className={`text-sm font-bold tabular-nums ${change >= 0 ? "text-positive" : "text-negative"}`}
+            >
+              {signedPercent(change)}
+            </span>
+          )}
+        </button>
+      </li>
+    );
+  };
   return (
-    <Card className="rise-in p-4 sm:p-6" style={{ "--delay": "80ms" } as React.CSSProperties}>
+    <Card className="rise-in p-4 sm:p-5" style={{ "--delay": "80ms" } as React.CSSProperties}>
       <CardHeader
         icon={<Flame />}
         title={t("ideas.hot.title")}
         description={t("ideas.hot.description")}
       />
-      <ul className="mt-4 flex flex-col gap-1">
-        {trends.map((tr) => (
-          <li key={tr.category.key}>
-            <button
-              type="button"
-              onClick={() => onSelect(tr.category.key)}
-              aria-pressed={tr.category.key === selected}
-              className={`grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-3 py-2 text-start text-sm transition-colors hover:bg-surface-2 ${
-                tr.category.key === selected ? "bg-surface-2 font-medium" : ""
-              }`}
+      {rising.length > 0 && (
+        <>
+          <p className="label-mono mt-4 px-3 text-positive">{t("ideas.hot.rising")}</p>
+          <ul className="mt-1 flex flex-col">{rising.map(row)}</ul>
+        </>
+      )}
+      {falling.length > 0 && (
+        <>
+          <p className="label-mono mt-4 px-3 text-muted">{t("ideas.hot.falling")}</p>
+          <ul className="mt-1 flex flex-col">{falling.map(row)}</ul>
+        </>
+      )}
+      {unmeasured.length > 0 && (
+        <ul className="mt-3 flex flex-col border-t border-line pt-2">
+          {unmeasured.map((c) => (
+            <li
+              key={c.key}
+              className="flex min-h-10 items-center justify-between gap-3 px-3 text-sm text-subtle"
             >
-              <span className="min-w-0">
-                <span className="block truncate">{tr.category.label}</span>
-                <span className="block text-xs font-normal text-subtle tabular-nums">
-                  {money(tr.imports_usd)}
-                  {tr.recent_growth !== null &&
-                    ` · ${t("ideas.hot.quarter")} ${signedPercent(tr.recent_growth)}`}
-                </span>
-              </span>
-              {tr.growth !== null && (
-                <Badge tone={tr.growth >= 0 ? "positive" : "negative"}>
-                  {signedPercent(tr.growth)}
-                </Badge>
-              )}
-            </button>
-          </li>
-        ))}
-        {unmeasured.map((c) => (
-          <li
-            key={c.key}
-            className="flex min-h-11 items-center justify-between gap-3 px-3 text-sm text-subtle"
-          >
-            <span className="truncate">{c.label}</span>
-            <span className="text-xs">{t("ideas.hot.noData")}</span>
-          </li>
-        ))}
-      </ul>
+              <span className="truncate">{c.label}</span>
+              <span className="text-xs">{t("ideas.hot.noData")}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       <p className="mt-3 text-xs text-muted">{t("ideas.hot.note")}</p>
     </Card>
   );

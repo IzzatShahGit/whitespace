@@ -51,7 +51,7 @@ function WatchRow({ watch }: { watch: Watch }) {
         </Badge>
       )}
       <Link
-        href={`${market}/deal${from}`}
+        href={`${market}${from}#money`}
         aria-label={`Deal sheet for ${watch.market.name}`}
         title="Deal sheet: costs, route and buyers"
         className="inline-flex items-center gap-1.5 rounded-lg p-1.5 text-xs font-medium text-muted transition-colors hover:bg-brand-soft hover:text-brand"

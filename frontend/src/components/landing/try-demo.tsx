@@ -243,7 +243,7 @@ function Demo() {
                 key={q}
                 type="button"
                 onClick={() => pickExample(q)}
-                className="min-h-8 rounded-full border border-line bg-surface px-3 text-sm text-fg transition-colors hover:border-line-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand"
+                className="min-h-8 rounded-lg border border-line bg-surface px-3 text-sm text-fg transition-colors hover:border-line-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand"
               >
                 {q}
               </button>

@@ -442,3 +442,94 @@ async def test_ideas_page_shows_lists_movement_and_sources(
     assert (b["moved"], b["is_new"]) == (1, False) and (c["moved"], c["is_new"]) == (None, True)
     assert b["hs6"] is None and b["product_name"] is None  # a code we don't have isn't offered
     assert b["fee_category"] == "home_kitchen"
+
+
+# --- profit per best seller -----------------------------------------------------------
+
+
+def _start(cost: float | None = 3.2) -> ideas.StartingPoint:
+    return ideas.StartingPoint(
+        origin={"code": "CHN", "name": "China"},  # type: ignore[arg-type]
+        share=0.6,
+        price_per_kg_usd=5.0,
+        unit_cost_usd=cost,
+    )
+
+
+SIZE = {"in": [12.0, 9.0, 3.0], "lb": 1.4, "packed": True}
+
+
+def test_profit_input_says_why_a_product_cant_be_priced() -> None:
+    good = {"hs6": TOWELS, "price": 24.99, "size": SIZE}
+    assert ideas.profit_input({**good, "hs6": None}, _start(), "home_kitchen") == "code"
+    assert ideas.profit_input({**good, "size": None}, _start(), "home_kitchen") == "size"
+    assert ideas.profit_input({**good, "price": None}, _start(), "home_kitchen") == "price"
+    assert ideas.profit_input(good, None, "home_kitchen") == "cost"
+    assert ideas.profit_input(good, _start(cost=None), "home_kitchen") == "cost"
+    huge = {**good, "size": {**SIZE, "in": [200.0, 9.0, 3.0]}}
+    assert ideas.profit_input(huge, _start(), "home_kitchen") == "oversize"
+    data = ideas.profit_input(good, _start(), "home_kitchen")
+    assert not isinstance(data, str)
+    # The calculator page's defaults, so the card matches its "full math" link.
+    assert (data.units, data.monthly_sales, data.ad_pct, data.return_pct) == (500, 150, 10, 3)
+    assert (data.origin, data.unit_cost_usd, data.price_usd) == ("CHN", 3.2, 24.99)
+
+
+async def test_idea_profits_run_the_calculator_per_item_and_cache(
+    client: AsyncClient,
+    seeded: None,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ideas._profits.clear()
+    assert (await client.get("/api/v1/public/ideas/profits?category=nope")).status_code == 404
+    assert (await client.get("/api/v1/public/ideas/profits?category=home")).status_code == 404
+
+    async with db_sessionmaker() as db:
+        db.add(
+            AmazonBestsellers(
+                run_id="p",
+                captured_at=NOW,
+                items=[
+                    {"category": "home", "rank": 1, "name": "Towels", "price": 24.99,
+                     "url": "https://www.amazon.com/dp/A", "hs6": TOWELS, "size": SIZE},
+                    {"category": "home", "rank": 2, "name": "Lamp", "price": 30.0,
+                     "url": "https://www.amazon.com/dp/B", "hs6": TOWELS},
+                    {"category": "home", "rank": 3, "name": "Mystery", "price": 9.0,
+                     "url": "https://www.amazon.com/dp/C"},
+                ],
+            )
+        )  # fmt: skip
+        await db.commit()
+
+    async def points(db: AsyncSession, weights: dict[str, float | None]) -> dict[str, Any]:
+        return {TOWELS: _start()}
+
+    calls: list[Any] = []
+
+    async def estimate(db: AsyncSession, http: Any, data: Any, *, settings: Any) -> Any:
+        from types import SimpleNamespace as N
+
+        calls.append(data)
+        return N(
+            profit_unit=N(typical=6.43), margin=N(typical=0.21),
+            first_order_cash=N(typical=3874.0), payback_months=4.2,
+            verdict=N(tone="neutral"),
+        )  # fmt: skip
+
+    monkeypatch.setattr(ideas, "starting_points", points)
+    monkeypatch.setattr(ideas.fba, "estimate", estimate)
+
+    out = await client.get("/api/v1/public/ideas/profits?category=home")
+    assert out.status_code == 200
+    body = out.json()
+    assert (body["units"], body["monthly_sales"]) == (500, 150)
+    first, second, third = body["items"]
+    assert first["missing"] is None
+    assert first["profit"]["profit_usd"] == 6.43 and first["profit"]["origin"]["code"] == "CHN"
+    assert first["profit"]["tone"] == "neutral" and first["profit"]["cash_usd"] == 3874.0
+    assert (second["missing"], third["missing"]) == ("size", "code")
+    assert len(calls) == 1 and calls[0].unit_cost_usd > 0  # costed at this item's weight
+
+    await client.get("/api/v1/public/ideas/profits?category=home")
+    assert len(calls) == 1  # the same weekly list is served from the cache

@@ -9,25 +9,35 @@ Both are read-only here; nothing is computed by a model.
 from __future__ import annotations
 
 import re
+import time
 from functools import cache
 from typing import Any, cast
 
+import httpx
+from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from whitespace_api.core.config import Settings
 from whitespace_api.repositories import trade as trade_repo
+from whitespace_api.schemas.fba import FbaInput
 from whitespace_api.schemas.ideas import (
     AmazonBestsellersOut,
     AmazonCategoryOut,
     BestsellerItem,
     BestsellerList,
     CategoryTrend,
+    IdeaProfitsOut,
     IdeasOut,
     ImportTrends,
+    ItemProfit,
     ProductSize,
+    ProfitGlance,
+    ProfitMissing,
     RisingProduct,
     StartingPoint,
 )
-from whitespace_api.services import bestsellers, freight, us_duties
+from whitespace_api.services import bestsellers, fba, fba_fees, freight, landed_cost, us_duties
+from whitespace_api.services import trade as trade_service
 from whitespace_api.services.fba_fees import CategoryKey
 from whitespace_shared import us_imports, us_tariffs
 from whitespace_shared.aliases import ALIASES
@@ -294,3 +304,116 @@ async def ideas(db: AsyncSession) -> IdeasOut:
         amazon=await amazon_lists(db),
         imports=await import_trends(db),
     )
+
+
+# --- profit per best seller (the FBA calculator, run for a whole list) ---------------
+
+# The calculator page's own defaults, so a card and its "see the full math" agree.
+PROFIT_UNITS = 500
+PROFIT_MONTHLY_SALES = 150
+PROFIT_TTL_SECONDS = 6 * 3600  # lists change weekly; freight and duty move slowly
+RETRY_TTL_SECONDS = 300  # a duty source was down: try again soon
+_profits: dict[tuple[str, str], tuple[float, IdeaProfitsOut]] = {}
+
+
+def profit_input(
+    item: dict[str, Any], start: StartingPoint | None, fee: CategoryKey
+) -> FbaInput | ProfitMissing:
+    """The calculator's input for one best seller, or why it can't be priced: every
+    figure comes from the item (Amazon's price, packed size) or US import records."""
+    if not item.get("hs6"):
+        return "code"
+    size = item.get("size")
+    if not size:
+        return "size"
+    if not item.get("price"):
+        return "price"
+    if start is None or start.unit_cost_usd is None:
+        return "cost"
+    length, width, height = size["in"]
+    try:
+        return FbaInput(
+            hs6=item["hs6"],
+            origin=start.origin.code,
+            unit_cost_usd=start.unit_cost_usd,
+            price_usd=item["price"],
+            category=fee,
+            length_in=length,
+            width_in=width,
+            height_in=height,
+            weight_lb=size["lb"],
+            units=PROFIT_UNITS,
+            monthly_sales=PROFIT_MONTHLY_SALES,
+        )
+    except ValidationError:  # past the calculator's limits: far beyond standard size
+        return "oversize"
+
+
+async def idea_profits(
+    db: AsyncSession, http: httpx.AsyncClient, category_key: str, *, settings: Settings
+) -> IdeaProfitsOut | None:
+    """The FBA calculator for every best seller in one category, cached per weekly list.
+    None before the first capture."""
+    category = BY_KEY[category_key]
+    current, _ = await bestsellers.latest(db)
+    if current is None:
+        return None
+    key = (current.captured_at.isoformat(), category_key)
+    now = time.monotonic()
+    if (hit := _profits.get(key)) and hit[0] > now:
+        return hit[1]
+
+    items = sorted(
+        (i for i in current.items if i["category"] == category_key), key=lambda i: i["rank"]
+    )
+    products = await trade_repo.products_by_code(
+        db, sorted({i["hs6"] for i in items if i.get("hs6")})
+    )
+    origins = await starting_points(db, dict.fromkeys(products))
+    out: list[ItemProfit] = []
+    retry = False
+    for i in items:
+        hs6 = i.get("hs6") if i.get("hs6") in products else None
+        start = _start_for(origins.get(hs6 or ""), i.get("size"))
+        data = profit_input({**i, "hs6": hs6}, start, _fee(hs6, category))
+        if isinstance(data, str):
+            out.append(ItemProfit(rank=i["rank"], profit=None, missing=data))
+            continue
+        assert start is not None  # profit_input checked it
+        missing: ProfitMissing
+        try:
+            est = await fba.estimate(db, http, data, settings=settings)
+        except fba_fees.NotSupportedError:
+            missing = "oversize"
+        except freight.NoRouteError:
+            missing = "route"
+        except landed_cost.NotCoveredError:
+            missing = "duty"
+        except landed_cost.UnavailableError:
+            missing, retry = "duty", True
+        except trade_service.NotFoundError:
+            missing = "code"
+        else:
+            glance = ProfitGlance(
+                profit_usd=est.profit_unit.typical,
+                margin=est.margin.typical,
+                cash_usd=est.first_order_cash.typical,
+                payback_months=est.payback_months,
+                tone=est.verdict.tone,
+                origin=start.origin,
+            )
+            out.append(ItemProfit(rank=i["rank"], profit=glance, missing=None))
+            continue
+        out.append(ItemProfit(rank=i["rank"], profit=None, missing=missing))
+
+    result = IdeaProfitsOut(
+        category=category_key,
+        captured_at=current.captured_at,
+        units=PROFIT_UNITS,
+        monthly_sales=PROFIT_MONTHLY_SALES,
+        items=out,
+    )
+    if len(_profits) > 64:  # old weeks' entries: the key holds the capture time
+        _profits.clear()
+    _profits[key] = (now + (RETRY_TTL_SECONDS if retry else PROFIT_TTL_SECONDS), result)
+    return result

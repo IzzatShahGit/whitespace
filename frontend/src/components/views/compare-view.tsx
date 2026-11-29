@@ -197,7 +197,7 @@ export function CompareView({ params }: { params: Promise<{ hs6: string }> }) {
               key={m.market.code}
               type="button"
               onClick={() => setMarkets([...selected, m.market.code])}
-              className="inline-flex items-center gap-1 rounded-full border border-line px-3 py-1 text-sm text-muted transition-colors hover:border-brand/40 hover:text-fg"
+              className="inline-flex items-center gap-1 rounded-lg border border-line px-3 py-1 text-sm text-muted transition-colors hover:border-brand/40 hover:text-fg"
             >
               <Plus className="h-3.5 w-3.5" /> {m.market.name}
             </button>
