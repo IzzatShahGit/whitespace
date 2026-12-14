@@ -18,6 +18,7 @@ from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from whitespace_api.core.config import Settings
+from whitespace_api.models.ideas import EbayDemand
 from whitespace_api.repositories import trade as trade_repo
 from whitespace_api.schemas.fba import FbaInput
 from whitespace_api.schemas.ideas import (
@@ -26,6 +27,10 @@ from whitespace_api.schemas.ideas import (
     BestsellerItem,
     BestsellerList,
     CategoryTrend,
+    EbayItem,
+    EbayList,
+    EbayMatch,
+    EbayOut,
     IdeaProfitsOut,
     IdeasOut,
     ImportTrends,
@@ -36,7 +41,15 @@ from whitespace_api.schemas.ideas import (
     RisingProduct,
     StartingPoint,
 )
-from whitespace_api.services import bestsellers, fba, fba_fees, freight, landed_cost, us_duties
+from whitespace_api.services import (
+    bestsellers,
+    ebay_demand,
+    fba,
+    fba_fees,
+    freight,
+    landed_cost,
+    us_duties,
+)
 from whitespace_api.services import trade as trade_service
 from whitespace_api.services.fba_fees import CategoryKey
 from whitespace_shared import us_imports, us_tariffs
@@ -245,10 +258,26 @@ def _start_for(point: StartingPoint | None, size: dict[str, Any] | None) -> Star
     return point.model_copy(update={"unit_cost_usd": cost})
 
 
-async def amazon_lists(db: AsyncSession) -> AmazonBestsellersOut | None:
+def _ebay_match(raw: dict[str, Any] | None) -> EbayMatch | None:
+    if not raw:
+        return None
+    return EbayMatch(
+        query=raw["query"],
+        listings=raw["listings"],
+        median_price_usd=raw.get("median_price"),
+        best_sold=raw.get("best_sold"),
+        best_url=raw.get("best_url"),
+        search_url=ebay_demand.search_url(raw["query"]),
+    )
+
+
+async def amazon_lists(
+    db: AsyncSession, ebay: EbayDemand | None = None
+) -> AmazonBestsellersOut | None:
     current, previous = await bestsellers.latest(db)
     if current is None:
         return None
+    matches = ebay.matches if ebay else {}
     moves = bestsellers.movement(current.items, previous.items if previous else None)
     codes = sorted({i["hs6"] for i in current.items if i.get("hs6")})
     products = await trade_repo.products_by_code(db, codes)
@@ -285,6 +314,7 @@ async def amazon_lists(db: AsyncSession) -> AmazonBestsellersOut | None:
                         moved=moves.get((category.key, i["rank"])),
                         is_new=(category.key, i["rank"]) in moves
                         and moves[(category.key, i["rank"])] is None,
+                        ebay=_ebay_match(matches.get(i.get("asin") or "")),
                     )
                     for i in sorted(items, key=lambda i: i["rank"])
                 ],
@@ -298,10 +328,54 @@ async def amazon_lists(db: AsyncSession) -> AmazonBestsellersOut | None:
     )
 
 
+# --- what sells on eBay --------------------------------------------------------------
+
+
+def ebay_lists(current: EbayDemand | None, previous: EbayDemand | None) -> EbayOut | None:
+    if current is None:
+        return None
+    week = ebay_demand.sold_last_week(current.items, current.captured_at, previous)
+    lists: list[EbayList] = []
+    for category in CATEGORIES:
+        items = [i for i in current.items if i["category"] == category.key]
+        if not items or category.ebay is None:
+            continue
+        lists.append(
+            EbayList(
+                category=category.key,
+                ebay_url=category.ebay.url,
+                items=[
+                    EbayItem(
+                        rank=i["rank"],
+                        name=i["name"],
+                        price_usd=i.get("price"),
+                        sold=i["sold"],
+                        sold_week=week.get(i["id"]),
+                        per_month=ebay_demand.per_month(
+                            i["sold"], i.get("listed"), current.captured_at
+                        ),
+                        listed=i.get("listed"),
+                        url=i["url"],
+                    )
+                    for i in sorted(items, key=lambda i: i["rank"])
+                ],
+            )
+        )
+    has_week = bool(week)
+    return EbayOut(
+        captured_at=current.captured_at,
+        previous_at=previous.captured_at if previous and has_week else None,
+        source=ebay_demand.SOURCE,
+        lists=lists,
+    )
+
+
 async def ideas(db: AsyncSession) -> IdeasOut:
+    current, previous = await ebay_demand.latest(db)
     return IdeasOut(
         categories=[_category(c) for c in CATEGORIES],
-        amazon=await amazon_lists(db),
+        amazon=await amazon_lists(db, current),
+        ebay=ebay_lists(current, previous),
         imports=await import_trends(db),
     )
 

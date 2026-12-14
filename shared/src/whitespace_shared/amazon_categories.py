@@ -29,6 +29,45 @@ class AmazonCategory:
     def bestsellers_url(self) -> str:
         return BESTSELLERS_URL.format(slug=self.slug)
 
+    @property
+    def ebay(self) -> EbayCategory | None:
+        return EBAY.get(self.key)
+
+
+@dataclass(frozen=True)
+class EbayCategory:
+    """The nearest eBay US category. `path` is how eBay names it ("Home & Garden|Kitchen,
+    Dining & Bar"): a listing whose own category path doesn't start with it is dropped,
+    so a wrong id gives an empty list (and a warning), never another category's goods."""
+
+    id: str
+    path: str
+
+    @property
+    def url(self) -> str:
+        return f"https://www.ebay.com/b/{self.id}"
+
+
+# eBay US (EBAY_US tree) category ids. `python -m whitespace_api.jobs.ebay --check` shows
+# the path eBay reports for each, to confirm them against the live tree.
+EBAY: dict[str, EbayCategory] = {
+    "home": EbayCategory("11700", "Home & Garden"),
+    "kitchen": EbayCategory("20625", "Home & Garden|Kitchen, Dining & Bar"),
+    "beauty": EbayCategory("26395", "Health & Beauty"),
+    "health": EbayCategory("180959", "Health & Beauty|Vitamins & Lifestyle Supplements"),
+    "baby": EbayCategory("2984", "Baby"),
+    "fashion": EbayCategory("11450", "Clothing, Shoes & Accessories"),
+    "sports": EbayCategory("888", "Sporting Goods"),
+    "toys": EbayCategory("220", "Toys & Hobbies"),
+    "pet": EbayCategory("1281", "Pet Supplies"),
+    "office": EbayCategory("25298", "Business & Industrial|Office"),
+    "tools": EbayCategory("159907", "Home & Garden|Home Improvement"),
+    "automotive": EbayCategory("6028", "eBay Motors|Parts & Accessories"),
+    "electronics": EbayCategory("293", "Consumer Electronics"),
+    "phones": EbayCategory("15032", "Cell Phones & Accessories"),
+    "crafts": EbayCategory("14339", "Crafts"),
+}
+
 
 CATEGORIES: tuple[AmazonCategory, ...] = (
     AmazonCategory(

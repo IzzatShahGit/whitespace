@@ -1912,6 +1912,8 @@ export interface components {
              * @description Not in this category's top list last week
              */
             is_new: boolean;
+            /** @description The same product on eBay */
+            ebay?: components["schemas"]["EbayMatch"] | null;
         };
         /** BestsellerList */
         BestsellerList: {
@@ -2840,6 +2842,102 @@ export interface components {
              */
             note: string | null;
         };
+        /** EbayItem */
+        EbayItem: {
+            /**
+             * Rank
+             * @description By units sold, among eBay's top 50 matches for the category
+             */
+            rank: number;
+            /** Name */
+            name: string;
+            /** Price Usd */
+            price_usd: number | null;
+            /**
+             * Sold
+             * @description eBay's estimate of units sold since the listing went up
+             */
+            sold: number;
+            /**
+             * Sold Week
+             * @description Units sold since last week's capture
+             */
+            sold_week: number | null;
+            /**
+             * Per Month
+             * @description Average units a month since listed
+             */
+            per_month: number | null;
+            /** Listed */
+            listed: string | null;
+            /** Url */
+            url: string;
+        };
+        /** EbayList */
+        EbayList: {
+            /**
+             * Category
+             * @description Amazon category key
+             */
+            category: string;
+            /**
+             * Ebay Url
+             * @description The category on eBay
+             */
+            ebay_url: string;
+            /** Items */
+            items: components["schemas"]["EbayItem"][];
+        };
+        /**
+         * EbayMatch
+         * @description How an Amazon best seller does on eBay US (new, buy-it-now listings).
+         */
+        EbayMatch: {
+            /**
+             * Query
+             * @description What was searched: the product's plain name
+             */
+            query: string;
+            /**
+             * Listings
+             * @description Competing listings on eBay
+             */
+            listings: number;
+            /**
+             * Median Price Usd
+             * @description Median price of the top 20 matches
+             */
+            median_price_usd: number | null;
+            /**
+             * Best Sold
+             * @description Units the best of the top 3 has sold since listed
+             */
+            best_sold: number | null;
+            /** Best Url */
+            best_url: string | null;
+            /**
+             * Search Url
+             * @description The same search on eBay
+             */
+            search_url: string;
+        };
+        /** EbayOut */
+        EbayOut: {
+            /**
+             * Captured At
+             * Format: date-time
+             */
+            captured_at: string;
+            /**
+             * Previous At
+             * @description The capture weekly sales are counted from
+             */
+            previous_at: string | null;
+            /** Source */
+            source: string;
+            /** Lists */
+            lists: components["schemas"]["EbayList"][];
+        };
         /** EventIn */
         EventIn: {
             /**
@@ -3355,6 +3453,8 @@ export interface components {
             categories: components["schemas"]["AmazonCategoryOut"][];
             /** @description None until the first capture */
             amazon: components["schemas"]["AmazonBestsellersOut"] | null;
+            /** @description None until the first capture */
+            ebay?: components["schemas"]["EbayOut"] | null;
             imports: components["schemas"]["ImportTrends"] | null;
         };
         /** ImportTrends */

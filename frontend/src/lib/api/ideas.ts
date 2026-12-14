@@ -11,6 +11,8 @@ export type AmazonCategory = components["schemas"]["AmazonCategoryOut"];
 export type BestsellerItem = components["schemas"]["BestsellerItem"];
 export type CategoryTrend = components["schemas"]["CategoryTrend"];
 export type RisingProduct = components["schemas"]["RisingProduct"];
+export type EbayItem = components["schemas"]["EbayItem"];
+export type EbayMatch = components["schemas"]["EbayMatch"];
 
 /** Amazon best sellers (weekly) and rising US imports (monthly). Public; the API caches
  * it for 15 minutes, and so do we. */

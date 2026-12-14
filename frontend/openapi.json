@@ -8101,6 +8101,17 @@
             "type": "boolean",
             "title": "Is New",
             "description": "Not in this category's top list last week"
+          },
+          "ebay": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EbayMatch"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The same product on eBay"
           }
         },
         "type": "object",
@@ -10593,6 +10604,221 @@
         "title": "DutyRate",
         "description": "One country's import duty on the product, and where the figure comes from."
       },
+      "EbayItem": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "title": "Rank",
+            "description": "By units sold, among eBay's top 50 matches for the category"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "price_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Usd"
+          },
+          "sold": {
+            "type": "integer",
+            "title": "Sold",
+            "description": "eBay's estimate of units sold since the listing went up"
+          },
+          "sold_week": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sold Week",
+            "description": "Units sold since last week's capture"
+          },
+          "per_month": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Per Month",
+            "description": "Average units a month since listed"
+          },
+          "listed": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listed"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rank",
+          "name",
+          "price_usd",
+          "sold",
+          "sold_week",
+          "per_month",
+          "listed",
+          "url"
+        ],
+        "title": "EbayItem"
+      },
+      "EbayList": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "title": "Category",
+            "description": "Amazon category key"
+          },
+          "ebay_url": {
+            "type": "string",
+            "title": "Ebay Url",
+            "description": "The category on eBay"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EbayItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "category",
+          "ebay_url",
+          "items"
+        ],
+        "title": "EbayList"
+      },
+      "EbayMatch": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "title": "Query",
+            "description": "What was searched: the product's plain name"
+          },
+          "listings": {
+            "type": "integer",
+            "title": "Listings",
+            "description": "Competing listings on eBay"
+          },
+          "median_price_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Price Usd",
+            "description": "Median price of the top 20 matches"
+          },
+          "best_sold": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Sold",
+            "description": "Units the best of the top 3 has sold since listed"
+          },
+          "best_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Url"
+          },
+          "search_url": {
+            "type": "string",
+            "title": "Search Url",
+            "description": "The same search on eBay"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query",
+          "listings",
+          "median_price_usd",
+          "best_sold",
+          "best_url",
+          "search_url"
+        ],
+        "title": "EbayMatch",
+        "description": "How an Amazon best seller does on eBay US (new, buy-it-now listings)."
+      },
+      "EbayOut": {
+        "properties": {
+          "captured_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Captured At"
+          },
+          "previous_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous At",
+            "description": "The capture weekly sales are counted from"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "lists": {
+            "items": {
+              "$ref": "#/components/schemas/EbayList"
+            },
+            "type": "array",
+            "title": "Lists"
+          }
+        },
+        "type": "object",
+        "required": [
+          "captured_at",
+          "previous_at",
+          "source",
+          "lists"
+        ],
+        "title": "EbayOut"
+      },
       "EventIn": {
         "properties": {
           "event": {
@@ -11777,6 +12003,17 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/AmazonBestsellersOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None until the first capture"
+          },
+          "ebay": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EbayOut"
               },
               {
                 "type": "null"

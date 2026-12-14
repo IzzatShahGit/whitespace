@@ -46,6 +46,12 @@ async def _bestsellers(settings: Settings) -> str:
     return await bestsellers.run(settings)
 
 
+async def _ebay(settings: Settings) -> str:
+    from whitespace_api.jobs import ebay
+
+    return await ebay.run(settings)
+
+
 def scheduled_jobs() -> list[Job]:
     return [
         Job("follow_up_reminders", every=timedelta(hours=1), lease=timedelta(minutes=10),
@@ -60,4 +66,6 @@ def scheduled_jobs() -> list[Job]:
         # Hourly check; Apify runs it weekly (services/bestsellers.py decides).
         Job("amazon_bestsellers", every=timedelta(hours=1), lease=timedelta(minutes=10),
             run=_bestsellers),
+        # Daily check; calls eBay weekly or after a new Amazon list (services/ebay_demand.py).
+        Job("ebay_demand", every=timedelta(hours=24), lease=timedelta(minutes=30), run=_ebay),
     ]  # fmt: skip

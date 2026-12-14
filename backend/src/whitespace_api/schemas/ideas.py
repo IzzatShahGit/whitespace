@@ -35,6 +35,17 @@ class StartingPoint(BaseModel):
     unit_cost_usd: float | None = Field(description="Price per kg x the product's weight")
 
 
+class EbayMatch(BaseModel):
+    """How an Amazon best seller does on eBay US (new, buy-it-now listings)."""
+
+    query: str = Field(description="What was searched: the product's plain name")
+    listings: int = Field(description="Competing listings on eBay")
+    median_price_usd: float | None = Field(description="Median price of the top 20 matches")
+    best_sold: int | None = Field(description="Units the best of the top 3 has sold since listed")
+    best_url: str | None
+    search_url: str = Field(description="The same search on eBay")
+
+
 class BestsellerItem(BaseModel):
     rank: int
     name: str
@@ -54,6 +65,7 @@ class BestsellerItem(BaseModel):
     start: StartingPoint | None
     moved: int | None = Field(description="Places up (+) or down (-) since last week")
     is_new: bool = Field(description="Not in this category's top list last week")
+    ebay: EbayMatch | None = Field(default=None, description="The same product on eBay")
 
 
 class BestsellerList(BaseModel):
@@ -66,6 +78,30 @@ class AmazonBestsellersOut(BaseModel):
     previous_at: datetime | None = Field(description="The capture movement is measured against")
     source: str
     lists: list[BestsellerList]
+
+
+class EbayItem(BaseModel):
+    rank: int = Field(description="By units sold, among eBay's top 50 matches for the category")
+    name: str
+    price_usd: float | None
+    sold: int = Field(description="eBay's estimate of units sold since the listing went up")
+    sold_week: int | None = Field(description="Units sold since last week's capture")
+    per_month: float | None = Field(description="Average units a month since listed")
+    listed: datetime | None
+    url: str
+
+
+class EbayList(BaseModel):
+    category: str = Field(description="Amazon category key")
+    ebay_url: str = Field(description="The category on eBay")
+    items: list[EbayItem]
+
+
+class EbayOut(BaseModel):
+    captured_at: datetime
+    previous_at: datetime | None = Field(description="The capture weekly sales are counted from")
+    source: str
+    lists: list[EbayList]
 
 
 class CategoryTrend(BaseModel):
@@ -102,6 +138,7 @@ class ImportTrends(BaseModel):
 class IdeasOut(BaseModel):
     categories: list[AmazonCategoryOut]
     amazon: AmazonBestsellersOut | None = Field(description="None until the first capture")
+    ebay: EbayOut | None = Field(default=None, description="None until the first capture")
     imports: ImportTrends | None
 
 

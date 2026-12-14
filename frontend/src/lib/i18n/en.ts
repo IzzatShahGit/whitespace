@@ -598,6 +598,20 @@ export const en = {
         duty: "US duty for this product isn’t available right now. Try again later.",
       },
     },
+    ebay: {
+      title: "Best sellers on eBay: {category}",
+      description: "New, buy-it-now listings, ranked by units sold",
+      none: "No eBay list for this category this week.",
+      sold: "sold",
+      lastWeek: "+{count} last week",
+      perMonth: "about {count} a month",
+      note: "Units sold are eBay's own estimate for each listing since it went up; we rank eBay's top 50 matches for the category.",
+      openLive: "Category on eBay",
+      onEbay: "eBay",
+      listings: "{count} listings",
+      median: "median {price}",
+      bestSold: "top one sold {count}",
+    },
     rising: {
       title: "Rising imports: {category}",
       description: "Products the US imports more of, and still rising in the latest quarter",
@@ -618,10 +632,11 @@ export const en = {
       title: "Where these numbers come from",
       amazon:
         "Amazon lists: the public Amazon.com Best Sellers pages, top 10 per category, collected weekly through Apify. Amazon ranks by recent sales and updates hourly, so a list is a snapshot.",
+      ebay: "eBay: new, buy-it-now listings on eBay US through eBay's official Browse API, collected weekly. Sold counts are eBay's estimates; each Amazon product is searched on eBay by its plain name.",
       imports: "US imports: {source}, {from} to {to}.",
       codes:
         "Customs codes for Amazon products are suggested by our HS finder from the product name. Check the code before you order.",
-      affiliation: "Whitespace isn't affiliated with Amazon.",
+      affiliation: "Whitespace isn't affiliated with Amazon or eBay.",
     },
   },
   fba: {

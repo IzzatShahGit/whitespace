@@ -7,6 +7,7 @@ import {
   Calculator,
   ExternalLink,
   Flame,
+  ShoppingBag,
   Sparkles,
   Star,
   TrendingUp,
@@ -25,6 +26,8 @@ import {
   type AmazonCategory,
   type BestsellerItem,
   type CategoryTrend,
+  type EbayItem,
+  type EbayMatch,
   type Ideas,
   type ItemProfit,
   type RisingProduct,
@@ -140,6 +143,15 @@ export function IdeasView({ signedOut = false }: { signedOut?: boolean }) {
           />
         )}
       </div>
+      {data.ebay && (
+        <EbayList
+          items={data.ebay.lists.find((l) => l.category === current.key)?.items ?? []}
+          ebayUrl={data.ebay.lists.find((l) => l.category === current.key)?.ebay_url}
+          category={current}
+          capturedAt={data.ebay.captured_at}
+          weekly={data.ebay.previous_at !== null}
+        />
+      )}
       {data.imports && (
         <RisingList
           items={data.imports.rising.filter((r) => r.category === current.key)}
@@ -372,6 +384,7 @@ function BestsellerCard({
         </p>
       </div>
       <ProfitStrip profit={profit} loading={loading} />
+      {item.ebay && <EbayLine match={item.ebay} />}
       <div className="mt-auto flex items-center gap-2 pt-1">
         <Link href={href} className={buttonClass("tinted", "flex-1", "sm")}>
           <Calculator aria-hidden /> {t("ideas.profit.fullMath")} <ArrowRight aria-hidden />
@@ -388,6 +401,129 @@ function BestsellerCard({
         </a>
       </div>
     </li>
+  );
+}
+
+const count = (n: number) =>
+  n >= 10_000 ? `${Math.round(n / 1000)}K` : n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n);
+
+/** The same product on eBay: competition, price and the best listing's sales. */
+function EbayLine({ match }: { match: EbayMatch }) {
+  const t = useT();
+  return (
+    <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 border-t border-line pt-2.5 text-xs text-muted">
+      <span className="label-mono text-fg">{t("ideas.ebay.onEbay")}</span>
+      <a
+        href={match.search_url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="tabular-nums hover:text-brand hover:underline"
+      >
+        {t("ideas.ebay.listings", { count: count(match.listings) })}
+      </a>
+      {match.median_price_usd !== null && (
+        <span className="tabular-nums">
+          · {t("ideas.ebay.median", { price: `$${match.median_price_usd.toFixed(2)}` })}
+        </span>
+      )}
+      {match.best_sold !== null && match.best_url && (
+        <a
+          href={match.best_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-positive tabular-nums hover:underline"
+        >
+          · {t("ideas.ebay.bestSold", { count: count(match.best_sold) })}
+        </a>
+      )}
+    </p>
+  );
+}
+
+// --- what sells on eBay ------------------------------------------------------------
+
+function EbayList({
+  items,
+  ebayUrl,
+  category,
+  capturedAt,
+  weekly,
+}: {
+  items: EbayItem[];
+  ebayUrl: string | undefined;
+  category: AmazonCategory;
+  capturedAt: string;
+  weekly: boolean;
+}) {
+  const t = useT();
+  return (
+    <Card className="rise-in p-4 sm:p-6" style={{ "--delay": "110ms" } as React.CSSProperties}>
+      <CardHeader
+        icon={<ShoppingBag />}
+        title={t("ideas.ebay.title", { category: category.label })}
+        description={`${t("ideas.ebay.description")} · ${t("ideas.amazon.captured", { date: date(capturedAt) })}`}
+      />
+      {items.length === 0 ? (
+        <p className="mt-4 text-sm text-muted">{t("ideas.ebay.none")}</p>
+      ) : (
+        <ol className="mt-4 grid grid-cols-1 gap-x-10 lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-5">
+          {items.map((item) => (
+            <li
+              key={item.rank}
+              className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3 border-b border-line py-3"
+            >
+              <span className="label-mono text-fg">#{item.rank}</span>
+              <div className="min-w-0">
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="line-clamp-1 text-sm font-medium hover:text-brand"
+                >
+                  {item.name}
+                </a>
+                <p className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-muted tabular-nums">
+                  {item.price_usd !== null && (
+                    <span className="font-semibold text-fg">${item.price_usd.toFixed(2)}</span>
+                  )}
+                  {weekly && item.sold_week !== null ? (
+                    <span className="text-positive">
+                      {t("ideas.ebay.lastWeek", { count: count(item.sold_week) })}
+                    </span>
+                  ) : (
+                    item.per_month !== null && (
+                      <span>
+                        {t("ideas.ebay.perMonth", { count: count(Math.round(item.per_month)) })}
+                      </span>
+                    )
+                  )}
+                </p>
+              </div>
+              <span className="text-end">
+                <span className="block text-base font-bold tabular-nums">{count(item.sold)}</span>
+                <span className="block text-xs text-subtle">{t("ideas.ebay.sold")}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+      <p className="mt-3 text-xs text-muted">
+        {t("ideas.ebay.note")}
+        {ebayUrl && (
+          <>
+            {" "}
+            <a
+              href={ebayUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-brand hover:underline"
+            >
+              {t("ideas.ebay.openLive")} <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+            </a>
+          </>
+        )}
+      </p>
+    </Card>
   );
 }
 
@@ -597,6 +733,7 @@ function Sources({ data }: { data: Ideas }) {
       </summary>
       <ul className="mt-3 flex list-disc flex-col gap-2 ps-5 text-muted">
         <li>{t("ideas.sources.amazon")}</li>
+        {data.ebay && <li>{t("ideas.sources.ebay")}</li>}
         {data.imports && (
           <li>
             {t("ideas.sources.imports", {
